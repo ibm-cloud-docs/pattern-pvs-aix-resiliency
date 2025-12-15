@@ -117,15 +117,6 @@ To know how subscriptions for OpenShift Data Foundation work, see knowledgebase 
 
         oc edit storagecluster -o yaml -n openshift-storag
 
-    Update the clusterID field with the actual managed cluster name. Complete this step on both managed clusters and use the respective cluster names for clusterID field.
-
-
-            spec:
-              network:
-                multiClusterService:
-                   clusterID: <clustername>
-                   enabled: true
-
 
     **Note**: Ensure to run this command on both managed clusters and add the respective cluster names in storage cluster.
 

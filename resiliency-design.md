@@ -55,13 +55,13 @@ Here are some key considerations when deploying the Secure Automated Backup with
 
 - This third-party product is provided by a vendor outside of {{site.data.keyword.cloud_notm}} and is subject to a separate agreement between you and the third party if you accept their terms. {{site.data.keyword.cloud_notm}} is not responsible for the product and makes no privacy, security, performance, support, or other commitments regarding the product.
 
-For sizing and configuration information, reach out to [Cobalt Iron support](https://www.cobaltiron.com/) For information about the methods, see [Secure Automated Backup with Compass summary](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass\#about){: external}.
+For sizing and configuration information, reach out to [Cobalt Iron support](https://www.cobaltiron.com/) For information about the methods, see [Secure Automated Backup with Compass summary](https://cloud.ibm.com/catalog/services/cobalt-iron---secure-automated-backup-with-compass?catalog_query=aHR0cHM6Ly9jbG91ZC5pYm0uY29tL2NhdGFsb2c%2Fc2VhcmNoPWNvbXBhc3Mjc2VhcmNoX3Jlc3VsdHM%3D){: external}.
 
 - The ROI Estimator can be found [ROI Estimator](https://cobaltiron.valuestoryapp.com/savings-calculator/?mediafly_tco_calculator_conversion_source=site-heroslider){: external}.
 
 - Rootvg restore method is required, such as Make System Backup (mksysb) stored/retrieved from Cloud Object Storage. The restored mksysb image applies the AIX configuration details while preserving the {{site.data.keyword.powerSys_notm}} deployed storage and networking resources. For more information, see [mksysb](/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image).
 
--   Check for Secure Automated Backup with Compass [region availability](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass){: external}.
+-   Check for Secure Automated Backup with Compass [region availability](/docs/power-iaas?topic=power-iaas-ibm-cloud-reg).
 
 - The Compass Commander UI is in the {{site.data.keyword.cloud_notm}} and accessible from the {{site.data.keyword.cloud_notm}} cloud. It is external to the VPC, SSO enabled.
 

@@ -34,7 +34,7 @@ This is a baseline solution pattern containing the design and architecture decis
 
 Optionally, PowerHA Systemmirror Enhanced Edition with GLVM can be used with two nodes placed into two different Availability Zones within a region.
 
-![AIX resiliency PHA enhanced](/images/enhancedpha.svg "Enhanced Edition PHA")
+![AIX resiliency PHA enhanced](/images/enhancedpha.svg "Enhanced Edition PHA"){: caption="Enhanced edition PowerHA" caption-side="bottom"}{: external download="enhancedpha.svg"}
 
 ## Architecture diagram
 {: #architecture-diagram}

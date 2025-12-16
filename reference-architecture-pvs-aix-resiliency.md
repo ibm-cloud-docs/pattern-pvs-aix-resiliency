@@ -1,8 +1,8 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2024-10-09"
+  years: 2025
+lastupdated: "2025-12-16"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -32,6 +32,10 @@ This is a baseline solution pattern containing the design and architecture decis
 
 ![AIX resiliency summary](/images/usecase.svg "Reference Summary"){: caption="Reference Architecture Summary for Deploying Resilient AIX workloads on {{site.data.keyword.powerSysFull}}" caption-side="bottom"}{: external download="usecase.svg"}
 
+Optionally, PowerHA Systemmirror Enhanced Edition with GLVM can be used with two nodes placed into two different Availability Zones within a region.
+
+![AIX resiliency PHA enhanced](/images/enhancedpha.svg "Enhanced Edition PHA")
+
 ## Architecture diagram
 {: #architecture-diagram}
 
@@ -45,19 +49,21 @@ Review the environments that are related to this reference architecture:
 4. Backup as a Service VPC is deployed as part of the backup service automation not for workloads.
 5. The Cobalt Iron VPE instance then communicates to the Cobalt Iron SaaS {{site.data.keyword.Bluemix_notm}} service.
 6. PowerVS workspace is deployed within the {{site.data.keyword.powerSysFull}} environment and connects to the Power Edge Router (PER).
-7. A local Power high availability standard cluster is then deployed within the workspace to provide local clustering.
+7. A local Power high availability standard cluster is then deployed within the same AZ and the same workspace to provide local clustering.
 8. The management and workload VPC mentioned from the primary site is also deployed in disaster recovery.
 9. Global Replication Service (GRS) is deployed as part of Disaster Recovery Storage Area Network to Storage Area Network replication.
-10. There is a GRS controller Logical Partition that is deployed at both the primary and the DR site.
+10. There is a GRS ksys orchestrator Logical Partition that is deployed at both the primary and the DR site.
 11. Communication for GRS SAN to SAN traffic between sites occurs over the {{site.data.keyword.IBM_notm}} private backbone.
-12. Replication of the controller Logical Partitions occurs over the Global Transit gateway.
+12. Replication of the ksys orchestrator Logical Partitions occurs over the Global Transit gateway.
+13. Public gateway (virtual server placed in the management VPC) to allow ksys orchestrator LPAR connection to Cloud Services.
+14. Optionally, a local Power high availability enhanced cluster can be deployed between two AZs residing in the same region.
 
 ## Design scope
 {: #design-scope}
 
 The PowerVS resiliency for AIX workloads architecture covers design considerations and architecture decisions for the following aspects and domains:
 
-- Compute: Virtual Servers
+- Compute: Logical Partitions
 
 - Storage: Primary Storage, Backup Storage, Archive Storage
 
@@ -79,7 +85,7 @@ Following the Architecture Design Framework, Resiliency for PowerVS covers desig
 | Aspect         | Requirements                                                                                                                                                                                                                                                                                  |
 |--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Compute            | Provide CPU and RAM to support resiliency components.                                                                                                                                                                                                                                             |
-| Storage            | Provide storage to support replication activities. Provide storage to support customer retention schedules.                                                                                                                                                                                       |
+| Storage            | Provide GRS enabled storage to support replication activities. Provide storage to support customer retention schedules.                                                                                                                                                                                       |
 | Networking         | Provide enterprise to cloud network connectivity to recovery site.  Provide private connectivity between workloads across protected and recovery sites. Deploy workloads in an isolated environment and enforce information flow policies. Provide BYOIP, Edge Routing, VLAN segmentation and DNS |
 | Security           | Ensure data encryption at rest and in transit for the storage layer. Protect the boundaries of the application against denial-of-service and application-layer attacks.                                                                                                                           |
 | Resiliency         | Provide local OS level high availability between two AIX LPARs. Provide backups for data retention for AIX workloads. Recovery Time Objective (RTO) and Recovery Point Objective(/RPO) = 1 hours/1 hours.  99.99% Infrastructure Availability                                                     |
@@ -100,12 +106,14 @@ Following the Architecture Design Framework, Resiliency for PowerVS covers desig
 |                    | [Cloud Object Storage](/docs/cloud-object-storage?topic=cloud-object-storage-about-cloud-object-storage) | - long-term backup archive  \n -  Logs                                                                                                      |
 | Networking         | {{site.data.keyword.dl_full_notm}}                                                                                                          | Enterprise to cloud network connectivity                                                                                            |
 |                    | Transit Gateway (TGW)                                                                                                         | Connectivity between PowerVS and VPCs                                                                                               |
+|                    | Public Gateway | Connectivity between ksys orchestrators and Cloud Services
 |                    | Service Endpoints                                                                                                             | Private network access to cloud services such {{site.data.keyword.logs_full_notm}}, Cloud Object Storage.                                                 |
 |                    | [Global Transit Gateway (GTGW)](/docs/transit-gateway?topic=transit-gateway-about)                       | Provides PowerVS and VPC connectivity in different regions (global routing)                                                         |
 |                    | [DNS Services](/docs/dns-svcs?topic=dns-svcs-about-dns-services)                                         | Private DNS resolution                                                                                                              |
 | Security           | Next-Generation Firewall (NGFW)                                                                                               | Provide IDS/IPS and edge firewall capabilities                                                                                      |
 | Resiliency         | Secure automated backup with Compass                                                                                          | Backups for AIX workloads                                                                                                           |
 |                    | PowerHA Standard                                                                                                              | Local OS level between two LPARS                                                                                                    |
+|                    | PowerHA Enhanced | HA between two AZs with GLVM
 |                    | Global Replication Service and {{site.data.keyword.IBM_notm}} Toolkit for AIX Full System Replication                                                      | SAN to SAN replication between two {{site.data.keyword.cloud_notm}} data centers                                                                           |
 | Service Management | {{site.data.keyword.logs_full_notm}} {{site.data.keyword.monitoringlong_notm}}                                                | Apps, Audit, and operational logs monitor platform metrics                                                                          |
 {: caption="Resiliency for PowerVS components" caption-side="bottom"}

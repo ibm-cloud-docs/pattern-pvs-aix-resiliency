@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025
-lastupdated: "2025-12-15"
+lastupdated: "2025-12-18"
 
 keywords:
 
@@ -16,235 +16,239 @@ subcollection: pattern-pvs-aix-resiliency
 # Deploying Resilient AIX workloads on {{site.data.keyword.powerSys_notm}}
 {: #deploy}
 
-This deployment guide outlines steps required to deploy ... s a series of customizations to tailor the setup to the specific requirements for your environment.
+This deployment guide outlines steps required to deploy AIX resilient environments in IBM Cloud PowerVS.
 
-This is designed for customers who need a scalable, multizone and multiregion Kubernetes infrastructure with the flexibility of customizations after the initial deployment of the base deployable architecture. It allows for adapting various components, such as networking and security, to better suit individual business needs after the foundational architecture has been established.
+This is written for customers who need a resilient solution for their AIX LPARs in a multizone and multiregional layout. It details several different resiliency scenarios that can be deployed in PowerVS to protect business critical workloads running on AIX.
+This guide only includes Operating system related resiliency methods and does not go into application or database layers.
 
+The guide details how to deploy two different High availbility options:
+- High Availability within a single Availability Zone (AZ)
+- High Availability between two Availability Zones
+
+And how to deploy two different Disaster Recovery options:
+- Disaster Recovery with Global Replication Services (GRS)
+- Disaster Recovery with Global Replication Services and Disaster Recovery Automation (DRA)
+
+Additionally, the guide explains how to restore AIX from backup using mksysb images.
 
 ## Before you begin
 {: #pvs-prereqs}
 
-Before you get started, be sure that you have the following prerequistes:
+Before we begin, make sure that the following resources are in places as prerequisites.
 
 ### Prerequisites
 {: #pvs-prereqs}
 
-You need the following items to deploy and configure this reference architecture:
+    Configure VPN (site-to-site or client-to-site) to reach the subnets of the PowerVS workspaces
+    Make sure to create an ssh_key in the PowerVS workspaces once they are created.
 
--	An [{{site.data.keyword.Bluemix_notm}} account](https://cloud.ibm.com/registration).
+#### Prerequisites for High Availability with PowerHA:
+- Two PowerVS workspaces, both placed in one region but in different AZs
+- PowerHA standard edition for local AZ High availability
+- PowerHA enhanced edition with GLVM for High availability between AZs
+- One Local transit gateway to connect the two AZs together
 
--	[Required IAM access policies](https://github.com/terraform-ibm-modules/terraform-ibm-web-app-mzr-da/tree/main/solutions/e2e#required-iam-access-policies).
+#### Prerequisites for Disaster Recovery with GRS:
 
--	An understanding of the [Planning for the landing zone deployable architectures](/docs/secure-infrastructure-vpc?topic=secure-infrastructure-vpc-plan).
+- Two PowerVS workspaces, one in the "main" Cloud datacenter and one in the "secondary". Make sure they are selected based on the available GRS pairs.
+GRS pairs available in IBM Cloud:
+[Global Replication Services](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS)
+- One Global Transit Gateway to connect the two regions together.
+- IBM Cloud CLI setup [Setup IBM Cloud CLI](https://cloud.ibm.com/docs/cli?topic=cli-getting-started)
 
+#### Prerequisites for Global Replication services with Disaster Recovery Automation:
+Follow the steps in: [Disaster Recovery Automation](https://cloud.ibm.com/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started#prereqs)
+We do not need the VPC schematics ID as we are going to use our own VPC with its subnet configured to a public gateway.
 
-### Red Hat OpenShift Subscriptions
-{: #roks-subscription}
-
-Disaster Recovery features supported by Red Hat OpenShift Data Foundation require all of the following prerequisites to successfully implement a disaster recovery solution:
-
-- A valid Red Hat OpenShift Data Foundation Advanced entitlement
-
-- A valid Red Hat Advanced Cluster Management for Kubernetes subscription
-
-Any Red Hat OpenShift Data Foundation Cluster containing PVs participating in active replication either as a source or destination requires OpenShift Data Foundation Advanced entitlement. This subscription should be active on both source and destination clusters.
-
-To know how subscriptions for OpenShift Data Foundation work, see knowledgebase article on [OpenShift Data Foundation subscriptions](https://access.redhat.com/articles/6932811).
-
-
-### Minimum required permissions
-{: #min-permissions}
-
-1. Administrator platform access role.
-
-2.	Manager service access role for the cluster in IBM Cloud Kubernetes Service.
-
-3. In addition, refer to [Deploying OpenShift Data Foundation on VPC clusters](/docs/openshift?topic=openshift-deploy-odf-vpc&interface=ui#ocs-storage-vpc) for complete list of prerequisites.
+- Two PowerVS workspaces, one in the "main" Cloud data center and one in the "secondary". Make sure they are selected based on the available GRS pairs.
+- One Global Transit Gateway to connect the two regions together.
+- Two VPCs placed in each data center for the public gateways that will be used by the ksys orchestrator LPARs.
+- API key for the cloud account user who will deploy the DRA.
 
 
-### Provisioning the architecture
+### Deploying AIX High Availability with Standard PowerHA in a single Availability Zone
+
 {: #deployment-steps}
 
-    The following steps will help you deploy Red Hat OpenShift Cluster and OpenShift Data Foundation clusters across multiple regions and enable asynchronous replication between primary and secondary ODF volumes.
+    The following steps will help you deploy an AIX PowerHA cluster with shared storage. The two nodes are placed into the same AZ but different Power Servers. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
 
 
+1. Create a PowerVS workspace within a single Availability Zone
+Make sure that the workspace is PER enabled.
 
-4. Identify regions where you want to deploy your OpenShift Clusters. This architecture will require creating three different Red Hat OpenShift Clusters in three different regions. So, you need to first identify which regions you want your clusters to be deployed in.
+2. Create Server Placement Groups
+    - Go into the Power Virtual Server workspace
 
+    - Select Virtual Server instances
+    - Select Server Placement Groups and Create Group
+    - Make sure that the Colocation Policy is set to "Different Server"
 
-5.	Create or Select an existing VPC in each region that you want to use as primary, secondary and RHAMC regions. Ensure each subnet where cluster nodes will be deployed, have a public gateway attached to them. For more information about creating VPC, refer to [VPC multi-zone region](/docs/vpc?topic=vpc-creating-a-vpc-in-a-different-region&interface=cli).
+3. Create Two AIX LPARs using the Colocation Policy and configure them for PowerHA clustering.
+    - Create shared storage volumes for PowerHA repository disk and data disks.
 
+    - In the Create Volume menu, make sure that the Shareable flag is ON.
+    - It is best practice to protect the shared volumes with LVM mirroring to avoid single point of failures in our HA setup.
+    LVM mirroring can be achieved by creating the same amount of storage volumes (with Shareable flag ON) and using anti-affinity option against the previously created storage volumes in the Create Volume menu. This will make sure that the volumes will come from two different Storage Pools.
+    - Attach the storage volumes to the AIX LPARs
+    - Configure LVM (make sure that the LVM mirror pairs comes from different Storage Pools) and PowerHA on the two AIX nodes.
 
+4. Summary:
+We have now two AIX LPARs created on two different Power servers, with Shared storage that can be configured with LVM mirroring.
 
-6.	Create the three VPC OpenShift clusters (each in different regions and VPCs) and set the **--disable-outbound-traffic-protection** parameter for each. Refer to [Creating Clusters](/docs/openshift?topic=openshift-openshift_odf_rdr_roks&interface=ui#odf-rdr-clusters) for more information.
+### Deploying AIX High Availability with Enhanced edition PowerHA with GLVM (sync mode)
 
+    The following steps will help you deploy an AIX PowerHA cluster with GLVM, syncing data across two Availability Zones. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
 
-    The commands in the referrenced link will guide you to create an OpenShift cluster in a single zone which will provide 99.9% availability, if you need 99.99% availability in each region then add worker nodes to the worker pool in additonl zones in each region. For more information refer to [Adding worker nodes to VPC clusters](https://cloud.ibm.com/docs/openshift?topic=openshift-add-workers-vpc) on how to resize workerpool in an existing OpenShift cluster.
+1. Create two PowerVS workspaces, each placed in one Availability Zone. Make sure that the workspaces are PER enabled.
 
+2. Create a Local Transit Gateway and add the two PowerVS workspaces to it.
 
-    **Note:** The ***ibmcloud ks cluster*** command in the reference link points to OpenShift version 4.17.10, please change this to your preferred version of OpenShift, it is recommended to always use the latest version of OpenShift.
+3. Create two AIX LPARs in each PowerVS workspace and install PowerHA Enhanced Edition on them with GLVM filesets.
+To be able to install GLVM with PowerHA Enhanced Edition install the following fileset:
+glvm.rpv.server 5.4.1.0  - This can be found on each newly installed (using IBM Cloud image) AIX OS in directory: /usr/sys/inst.images/installp/ppc
 
+4. Create a multi-site cluster (Linked cluster) with PowerHA software and configure GLVM.
+Note that the two nodes will have different IP subnets and different service IP addresses. This is because we need to connect the two with Transit Gateway and we cannot use the same IP subnets on the TGW.
 
+### Deploying AIX Disaster Recovery configuration with GRS and manual configuration.
 
-7.	Enable [Red Hat OperatorHub catalog](/docs/openshift?topic=openshift-openshift_odf_rdr_roks&interface=ui#odf-rdr-enable-redhat) on the ACM, primary and secondary clusters.
+    The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss always excepted during failover.
 
+1. Select two Regions that has GRS enabled in between.
 
-    **Note:** The Operation Hub might be enabled by default on some latest versions of the Red Hat OpenShift, so this step is optional depending on your cluster version.
+2. Create two PowerVS workspaces within those Regions.
 
+3. Deploy two AIX LPARs (a primary and a secondary) within each Regions' PowerVS workspace. Make sure that the boot disk of the primary AIX is set to GRS enabled during instance creation. The secondary AIX does not need any storage volumes attached.
 
-8. Setup and configure [Red Hat Advanced Cluster Management](/docs/openshift?topic=openshift-openshift_odf_rdr_roks&interface=ui#odf-rdr-install-acm) on the ACM cluster.
+4. Create GRS Volume Replication Group (VRG) under the PowerVS workspace Storage volumes menu (there can be more than one VRG created if needed). The GRS enabled storage volumes are going to be placed into the VRG after they get attached to the AIX LPAR.
 
-    Prerequisites for configuring ACM on Hub Clusters.
+5. Create GRS enabled storage volumes at the primary region and attach them to the primary AIX LPAR. Make sure the GRS enabled storage volumes are attached to the AIX LPAR before attempting to add it to the VRG. After the GRS enabled storage volume is on the AIX LPAR it will show "Replication status" - Action Required.
 
-    You must have three OpenShift clusters that have network reachability between them:
+6. Add the GRS enabled storage volumes at the primary region to the VRG created at step 4.
 
-    - Primary managed cluster where OpenShift Data Foundation is running.
+7. Wait until the VRG state becomes "Consistent copying"
 
-    - Secondary managed cluster where OpenShift Data Foundation is running.
+8. The GRS secondary storage volume, called auxiliary volumes, are now created at the secondary region, however they cannot be seen under the secondary PowerVS workspace until they get "Onboarded".
+To "Onboard" an auxiliary storage volume the user need IBM Cloud CLI.
+Use [Onboard Auxiliary volumes](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#onboarding-an-auxiliary-volume) to make the auxiliary volumes available at the secondary site.
 
-    This process might take several minutes to complete, so wait till the operator status changes to **Running**.
+9. Once the Auxiliary volumes can be seen at the secondary PowerVS workspace, they can be added to the secondary AIX LPAR. Both the boot and the data disks should be attached to the secondary AIX LPAR.
 
+10. Perform a failover from primary site to secondary site [GRS manual failover](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#failover-sec-loc)
 
-    With this set up, the ACM cluster imports and manages the manages the ODF clusters. So that if one ODF cluster goes down, then the ACM cluster rolls over the apps and data from that cluster to the other cluster. This is also the step where you enable submariner, so be sure to enable **GlobalNet** during that process.
+11. Perform a fallback from secondary site to primary site [GRS manual fallback](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#fallback-prim-loc)
 
-    **Note**: Some configuration links referring to Red Hat documentation might lead you to older versions of OpenShift, please ensure to change the version number from the drop-down on the left side of the document.
+12. To clear up GRS storage volumes see [Deleting GRS enabled Storage volume](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol)
 
+### Deploying AIX Disaster Recovery configuration with Disaster Recovery Automation
 
-    As ``GlobalNet`` was enabled during the Submariner add-on installation, update the **ACM Managed Cluster Name** in the storageclusterresource’s multiClusterService section for ODF to use GlobalNet.
+    The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss is always expected after a failover. We are going to use Disaster Recovery Automation to automate the failover and fallback operations. This deployment guide will only describe the configuration without ksys High Availability.
 
-    Run the below command to update the managed cluster names in the storage cluster.
+1. Create two PowerVS workspaces in two different Regions, that are GRS replication pairs.
 
+2. Create a Global Transit Gateway and add the primary PowerVS workspace to it. Do not add the secondary PowerVS workspace as it will be done when we deploy the Disaster Recovery Automation from the IBM Cloud Catalog.
 
-        oc edit storagecluster -o yaml -n openshift-storag
+3. Create a VPC in the secondary Region. The VPC will be used to place our Public Gateway Virtual Machine. The Public Gateway is going to allow the ksys orchestrator LPAR to reach IBM Cloud Services. Follow the steps to configure Public Gateway:
+[Enable Communication via VPC](https://cloud.ibm.com/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch#procedure-ena-ppro-comm)
 
+4. Deploy the Disaster Recovery Automation from the IBM Cloud Catalog. Search for Power Virtual Server DR Automation.
+"Select a location" should be set to Global, Global is the only location that allows us to select PowerVS DR Automation Pricing Plan. Do not go with the private one as that is for between on-prem and IBM Cloud.
+Add a name to the service and a resource group.
 
-    **Note**: Ensure to run this command on both managed clusters and add the respective cluster names in storage cluster.
+5. Once the service is created for the DRA we will be able to see it under the IBM Cloud Account's Resource List menu. Click on the service and a setup menu will appear for the initial configuration of the DRA.
 
-    After the changes, run the following command to validate the pods have restarted.
+6. Guidance to fill out the configuration menu:
 
-        oc get serviceexport -n openshift-storage
-
-    Ensure the output looks like this.
-
-        NAME              AGE
-        rook-ceph-mon-d   14d
-        rook-ceph-mon-e   14d
-        rook-ceph-mon-f   14d
-        rook-ceph-osd-0   14d
-        rook-ceph-osd-1   14d
-        rook-ceph-osd-2   14d
-
-        It might take 15 minutes or longer for the serviceexport output to look like the one above.
-
-
-9.	Install [OpenShift Data Foundation](/docs/openshift?topic=openshift-deploy-odf-vpc&interface=ui#install-odf-console-vpc) on the two managed clusters and ensure the two important options, Enable DR and NooBaa, are selected.
-
-
-    **Use these parameter values**.
-
-    - OSD Storage Class Name: Provide a name of your choice and select a storage class with the VolumeBindingMode of WaitForFirstConsumer.
-    - Pod Size: Enter 512Gi.
-    - Worker Nodes: Leave it blank to install ODF on all nodes in the cluster.
-    - Number of OSD Disks Required: Start with just 1 on each node for this test.
-    - Enable Cluster Encrytpion and Enable Volume Encryption are **optional**, so leave them disabled.
-
-    Complete the above steps on both primary and secondary managed OpenShift clusters.
-    Installation will complete in few minutes, after that run the OC command below to validate the installation is successful on both managed clusters.
-
-
-         oc get storagecluster -n openshift-storage ocs-storagecluster -o jsonpath='{.status.phase}{"\n"}'
-
-
-    If the output of the above command is **Ready**, then move to next step.
-
-
-
-10. Install ODF Multicluster Orchestrator to the ACM hub cluster. For more information, see section 4.5 at [Installing OpenShift Data Foundation Multicluster Orchestrator operator](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.19/html-single/configuring_openshift_data_foundation_disaster_recovery_for_openshift_workloads/index#installing-odf-multicluster-orchestrator_rdr)
-
-    The ODF Multicluster Orchestrator also installs the OpenShift DR Hub Operatior on the Hub or ACM Cluster as a dependency.
-
-    Verify that the operator Pods are in a Running state by running the below command on the Hub or ACM cluster.
-
-
-        oc get pods -n openshift-operators
-
-
-    Here is the example output of the above command.
-
-        NAME                                        READY   STATUS       RESTARTS    AGE
-        odf-multicluster-console-6845b795b9-blxrn   1/1     Running      0           4d20h
-        odfmo-controller-manager-f9d9dfb59-jbrsd    1/1     Running      0           4d20h
-        ramen-hub-operator-6fb887f885-fss4w         2/2     Running      0           4d20h
-
-
-    **Note:** Section 4.6 in the Red Hat documentation is optional for this demo and does not have an impact on this deployment. For security reasons you must enable and configure SSL across clusters.
-
-
-
-### Verifying the architecture.
-{: #verify-deployment}
-
-
-11. Create a DR Policy from the Hub cluster  with a sync interval of 5 minutes. For more information, see section 4.7 at [Creating Disaster Recovery Policy on Hub cluster](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.16/html-single/configuring_openshift_data_foundation_disaster_recovery_for_openshift_workloads/index?extIdCarryOver=true&sc_cid=701f2000001OH7EAAW#creating-disaster-recovery-policy-on-hub-cluster_rdr).
-
-
-    **Note:** The synch interval defines the RPO of your application. Choose a sync interval that meets your organization or application acceptable data loss requirement.
-
-
-12. Deploy a subscription based and enroll the sample application in the DR policy [sample application](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.16/html-single/configuring_openshift_data_foundation_disaster_recovery_for_openshift_workloads/index#creating-sample-subscription-based-application_manage-rdr) to test your cluster and underlying ODF storage system using persistent volume claims.
-
-
-    - These steps deploy the application in ***active-passive*** mode by deploying and running BusyBox pods on both primary managed cluster.
-
-    - While deplpying the application you will need to select the deployment path, choose either RBD or CepfFS.
-
-    - After the application deploys successfully, run the following command to validate the application deployment on both primary and secondary managed clusters.
-
-        oc get pods,pvc -n busybox-sample.
-
-    The output should look similar to the one below.
-
-         NAME                          READY   STATUS    RESTARTS   AGE
-         pod/busybox-67bf494b9-zl5tr   1/1     Running   0          77s
-
-
-         NAME                                STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS                AGE
-         persistentvolumeclaim/busybox-pvc   Bound    pvc-c732e5fe-daaf-4c4d-99dd-462e04c18412   5Gi        RWO            ocs-storagecluster-ceph-rbd   77s
-
-    If you run the same command on the secondar cluster, the output should indicate that the Pods and PVCs are not deployed.
-
-         No resources found in busybox-sample namespace.
-
-    **Note**: While creating the application, there is an field where you need provide values for **PVC label selector**, ensure that you select lables that will deploy the application only on the primary cluster.
-
-
-    After you assign a DR policy and enroll your application, **DR Status** column will show the status as **healthy** or **critical**. So, wait for few minutes for the appropriate status to show.
-
-
-13. Test the sample application can failover from primary to secondary cluster and then relocate back to primary region. For more information refer to [Application](/docs/openshift?topic=openshift-openshift_odf_rdr_roks&interface=ui#odf-rdr-test).
-
-    - First, verify that the application pods are running on the primary and secondary clusters.
-
-    Run the ``oc get pods -n busybox-sample`` command on primary cluster to ensure the busy-box application pods are running.
-
-    The output should look similar to the one below.
-
-        NAME                      READY   STATUS    RESTARTS   AGE
-        busybox-6bb69c6ff-79bkr   1/1     Running   0          14d
-
-    Repeat the command on secondary cluster and you should see similar output.
-
-    Before you initiate a failover from primary to secondary cluster, run the following command on the primary cluster.
-
-          oc get drpc -o yaml -A | grep lastGroupSyncTime
-
-    The output should look similar to the one below.
-
-          lastGroupSyncTime: "2023-07-10T12:40:10Z"
-
-    **Note:** ``LastGroupSyncTime`` is a critical metric that reflects the time since the last successful replication occurred for all PVCs associated with an application. In essence, it measures the synchronization health between the primary and secondary clusters. So, prior to initiating a failover from one cluster to another, check for this metric and only initiate the failover if the ``LastGroupSyncTime`` is within a reasonable time in the past.
-
-    - Initiate application failover from primary to secondary. For more information refer to [Subscription-based application failover between managed clusters](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.19/html-single/configuring_openshift_data_foundation_disaster_recovery_for_openshift_workloads/index#application-failover-between-managed-clusters_manage-rdr).
-
-
-14. Once you have validated that your application has been failed over to the secondary region, let us now try to relocate it back to the primary region. For more information, refer to [Relocating Subscription-based application between managed clusters](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.19/html-single/configuring_openshift_data_foundation_disaster_recovery_for_openshift_workloads/index#relocating-application-between-managed-clusters_manage-rdr).
+    | Question | Value |
+    | -------- | ------|
+    | DR Orchestrator name | Can be anything
+    |DR Orchestrator password | Is the password for root user(will be used to login to the orchestrator interface from the internet) |
+    | IBM Cloud API key | The API key for the cloud user. |
+    | DR location | The location of the DR PowerVS workspace (where we want to restore our LPAR). The ksys orchestrator will be placed there as well. |
+    |Custom VPC | Use manually created proxy VSI|
+    |Proxy details | Use the Private IP address of the proxy server and the squid port, eg.: 10.83.64.5:3128 |
+    | DR Power Virtual Server workspace |The name of the secondary PVS workspace, that resides in the DR location.|
+    |Use a secret | Untick the box and select the ssh key name for ssh key. |
+    |Storage tier | Tier for the ksys orchestrator to run on. |
+    |Machine type | What type of power machine will host the ksys orchestrator  |
+
+7. Reach the ksys orchestrator via web browser to configure the DRA:
+
+    https://private_IP_of_ksys_orchestrator:3000
+
+8. Add Sites
+Add the two sites to the configuration, again, they must be GRS enabled regions.
+![DRA_site_configuration](images/DRA_Site_Config.svg "DRA Site Configuration"){: caption="Figure 1: Configure Sites with DRA" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
+
+9. Manage VM
+- Create New Session
+- Select the Primary Logical Partition (VM) on the left side
+- Select the target PowerVS workspace on the right side
+- Name your Work Group at Work Group Name
+- Save the settings
+- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs.
+![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Figure 2: Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
+
+10. After checking the summary -> Submit & Deploy
+
+11. Failover to the secondary site
+- Select the work group that contains the primary LPAR
+- Select Move Work Group at the top left
+![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="Figure 3: LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
+
+12. Check the events logged in the ksys orchestrator web page, additionally the progression can be verified by checking the secondary site's PowerVS workspace.
+
+### Restore AIX Operating system using mksysb image
+    This part focuses only on the Operating system and does not detail application or database file restore.
+
+In IBM Cloud there are several supported ways to restore an AIX Operating system.
+
+1. Save mksysb images on a NIM server created in the same PowerVS workspace as the protected LPAR. A NIM server works the same way as it would at on-prem locations. The NIM server can also be protected with NIM-HA utility, a secondary NIM server can be placed into another Availability Zone or Region.
+
+2. Save mksysb images in Cloud Object Storage (COS), download them to a freshly installed AIX with S3, and restore mksysb with alt_disk_install utilities. This option does not require a NIM server, however it is always recommended to have at least one NIM server in an AIX environment.
+    - Install and configure aws-cli to be installed on the AIX system
+    Install on AIX: [AWS CLI how to](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#migration-icos)
+    Configure on AIX: [AWS configure](https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-aws-cli#aws-cli-config)
+    - Download the mksysb image from the configured COS bucket with AWS CLI
+    $ aws s3 cp s3://bucketname/mksysbimage /tmp/mksysb --endpoint-url https://s3.private.eu-de.cloud-object-storage.appdomain.cloud
+    - restore mksysb to an empty disk (same size as the rootvg disk where the mksysb was generated)
+    $ alt_disk_mksysb -m /tmp/mksysb/mksysbfile -d hdiskX -k
+    - The alt_disk_mksysb automatically sets the bootlist, restart the LPAR to boot from the restored disk volume.
+    $ shutdown -Fr
+
+
+3. Save mksysb images into Cloud Object Storage (COS) and restore the system by creating PowerVS workspace images using the Cloud GUI.
+- The mksysb image cannot be directly used to import an image in the workspace from COS. The mksysb must be turned into an ova image first.
+The acceptable mksysb extensions: .ova, .ova.gz, .tar, .tar.gz, .tgz, .ova.tgz
+- The mksysb can be turned into an ova file with "create_ova" command. See the following as an example to restore mksysb from COS by turning it into an ova image:
+    - Create an mksysb on AIX (exclude not needed files with /etc/exclude.rootvg)
+    $ mksysb -e -i -X /install/mksysb/saixmk
+
+    - Create an ova image with create_ova command, this requires an empty disk (same size as the rootvg disk) as it restores the AIX to turn the mksysb into an ova file.
+    $ nohup create_ova -o /install/ova -d hdisk0 -i /install/mksysb/saixmk -t aix &
+    - Create a COS and a COS bucket under the IBM Cloud account.
+
+    - Create service credentials for the COS with HMAC key enabled (this will be needed to create a boot image)
+    Make sure that you set Manager as a role or equal in IAM for Cloud Object Storage resource.
+    Note down the HMAC access key and secret access key.
+    - Transfer the ova image into the cloud bucket
+    - create a boot image from the ova file from COS using Import Image under the PowerVS workspace Boot Images section.
+    - Attach the created boot image volume to a freshly created (or already existing) AIX.
+    - Run cfgmgr command on AIX to configure the new boot volume.
+    - Set the bootlist to point to the new disk.
+    - Restart the LPAR to make it boot from the restored ova image
+     $ shutdown -Fr
+
+### Restore AIX LPAR with Instance Snapshots
+    Instance snapshots save the state of a set of volumes attached to a virtual server instance at a specific time. When an instance snapshot is restored, data is reverted to the time the instance snapshot was taken.
+
+1. In the PowerVS workspace select Instance Snapshots under the Storage section.
+
+2. Create Instance Snapshot, name the snapshot and select the LPAR.
+Mark all the disks of the selected LPAR if there is a need to restore AIX with all its data volumes. If only the AIX Operating system needs to be captured and restored, select only the boot storage volume.
+
+3. After "Create" the Instance snapshot will be ready to be used for restore operations.
+To restore the instance, click on the instance snapshot name, then select Actions and Restore. Make sure to stop the LPAR before the restore operation.
+The restore operation will completely rewrite all the storage volumes of the LPAR with the captured images.
+
+4. After the restore, start the LPAR.

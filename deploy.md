@@ -174,7 +174,7 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
     |Use a secret | Untick the box and select the ssh key name for ssh key. |
     |Storage tier | Tier for the ksys orchestrator to run on. |
     |Machine type | What type of power machine will host the ksys orchestrator  |
-    {: caption}
+   {: caption="Guidance for configuration menu" caption-side="bottom"}
 
 7. Reach the ksys orchestrator via web browser to configure the DRA:
 
@@ -188,19 +188,19 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 - Select the target PowerVS workspace on the right side
 - Name your Work Group at Work Group Name
 - Save the settings
-- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs.
-![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Figure 2: Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
+- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs. ![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Figure 2: Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
 
 10. After checking the summary -> Submit & Deploy
 
 11. Failover to the secondary site
 - Select the work group that contains the primary LPAR
-- Select Move Work Group at the top left
-![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="Figure 3: LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
+- Select Move Work Group at the top left ![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="Figure 3: LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
 
 12. Check the events logged in the ksys orchestrator web page, additionally the progression can be verified by checking the secondary site's PowerVS workspace.
 
 ### Restore AIX Operating system using mksysb image
+{: #restore-aix}
+
     This part focuses only on the Operating system and does not detail application or database file restore.
 
 In IBM Cloud there are several supported ways to restore an AIX Operating system.

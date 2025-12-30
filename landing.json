@@ -31,9 +31,9 @@
       "recommended": true
     },
     {
-      "title": "PowerHA SystemMirror for i Fortra Wiki",
-      "description": "Learning resources for PowerHA SystemMirror for i",
-      "href": "https://fortradocs.atlassian.net/wiki/spaces/IWT/pages/163577866/PowerHA+SystemMirror+for+i",
+      "title": "Introduction to Deployable Architectures in IBM Power Virtual Server",
+      "description": "Learning resources for Power Virtual Server Deployable Architecture",
+      "href": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248576.pdf",
       "type": "blog",
       "recommended": true
     }

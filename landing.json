@@ -22,6 +22,22 @@
       }
     ]
   },
+  "section_highlights": [
+    {
+      "title": "IBM Power Virtual Server Guide for IBM AIX and Linux",
+      "description": "This redbook is a Power Virtual server Guide that discusses the offering as well as various capabilties",
+      "href": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248512.pdf",
+      "type": "blog",
+      "recommended": true
+    },
+    {
+      "title": "PowerHA SystemMirror for i Fortra Wiki",
+      "description": "Learning resources for PowerHA SystemMirror for i",
+      "href": "https://fortradocs.atlassian.net/wiki/spaces/IWT/pages/163577866/PowerHA+SystemMirror+for+i",
+      "type": "blog",
+      "recommended": true
+    }
+  ],
   "section_architectures": [
     {
       "title": "Power virtual server resiliency on AIX",

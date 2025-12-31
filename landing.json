@@ -1,8 +1,8 @@
 {
-    "version": 2,
-    "title": "Power virtual server resiliency on AIX",
-    "introduction":"This is a landing page for the reference architecture that describes the deployment architecture resilient AIX workloads on Power Virtual Server using a multi-region solution on Power® Virtual Server that includes backup, high availability, and disaster recovery.",
-    "section_topics": {
+  "version": 2,
+  "title": "Power virtual server resiliency on AIX",
+  "introduction": "This is a landing page for the reference architecture that describes the deployment architecture resilient AIX workloads on Power Virtual Server using a multi-region solution on Power® Virtual Server that includes backup, high availability, and disaster recovery.",
+  "section_topics": {
     "links": [
       {
         "title": "Overview",
@@ -15,14 +15,34 @@
       {
         "title": "Planning",
         "href": "/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-compute-design"
+      },
+      {
+        "title": "Deployment Guide",
+        "href": "/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-deploy"
       }
     ]
   },
-    "section_architectures": [
-      {
-        "title": "Power virtual server resiliency on AIX",
-        "href": "/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-overview",
-        "deployable": false
-      }
-    ]
-   }
+  "section_highlights": [
+    {
+      "title": "IBM Power Virtual Server Guide for IBM AIX and Linux",
+      "description": "This redbook is a Power Virtual server Guide that discusses the offering as well as various capabilties",
+      "href": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248512.pdf",
+      "type": "blog",
+      "recommended": true
+    },
+    {
+      "title": "Introduction to Deployable Architectures in IBM Power Virtual Server",
+      "description": "Learning resources for Power Virtual Server Deployable Architecture",
+      "href": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248576.pdf",
+      "type": "blog",
+      "recommended": true
+    }
+  ],
+  "section_architectures": [
+    {
+      "title": "Power virtual server resiliency on AIX",
+      "href": "/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-overview",
+      "deployable": false
+    }
+  ]
+}

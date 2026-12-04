@@ -1,12 +1,12 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2024-07-09"
+  years: 2024, 2026
+lastupdated: "2026-12-04"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords:
+keywords: aix, powervs, resiliency
 
 ---
 
@@ -28,18 +28,18 @@ This resiliency pattern uses a two-region deployment for disaster recovery. The 
 ### Network latency
 {: #network-latency}
 
-Network latency refers to the amount of time it takes for data to travel from one point to another across a network. In our pattern latency effects 2 aspects. The first one is high availibiility and the second is disaster recovery. 
+Network latency refers to the amount of time it takes for data to travel from one point to another across a network. In our pattern latency effects 2 aspects. The first one is high availibiility and the second is disaster recovery.
 
 Here are some latency considerations based on our pattern:
 
-- This Pattern is using Global Replication Services (GRS) which operates between two sites that are over 300 km apart. 
-- Greater distances typically need asynchronous replication. This is because asynchronous replication is designed to work over longer distances. 
+- This Pattern is using Global Replication Services (GRS) which operates between two sites that are over 300 km apart.
+- Greater distances typically need asynchronous replication. This is because asynchronous replication is designed to work over longer distances.
 - Depending on the application, synchronous mirroring might be the only practical approach.
 
 ### Replication Traffic
 {: #replication-traffic}
 
-Replication traffic refers to the data transmitted between systems during the process of replicating or copying information from one location to another. 
+Replication traffic refers to the data transmitted between systems during the process of replicating or copying information from one location to another.
 
 Here are some key considerations for replication traffic when implementing backup and disaster recovery:
 
@@ -52,7 +52,7 @@ Here are some key considerations for replication traffic when implementing backu
 
 Multiple VPCs are used in this pattern. Additional client requirements might require additional VPCs. This pattern includes:
 
-- BaaS and backup VPC: Secure Automated Backup with Compass automated deployment deploys a BaaS and backup VPC. 
+- BaaS and backup VPC: Secure Automated Backup with Compass automated deployment deploys a BaaS and backup VPC.
 
     We recommend refraining from deploying additional workloads in this VPC, as it is intended exclusively for the backup solution.
     {: note}
@@ -66,7 +66,7 @@ When provisioned through the {{site.data.keyword.cloud_notm}} catalog, an automa
 
 - {{site.data.keyword.vpc_full}} (VPC) exclusive use of the backup activity (“Baas/Backup vpc”)
 - Virtual Private Endpoints (VPE) to establish a secure private network connection to the Compass backup servers.
-- A local {{site.data.keyword.tg_short}} if it does not exist. The cloud account will notify you if one does exist. 
+- A local {{site.data.keyword.tg_short}} if it does not exist. The cloud account will notify you if one does exist.
 - The backup offering VPC and the {{site.data.keyword.powerSysFull}} workspaces should be in the same region and connected by using the local {{site.data.keyword.tg_short}}.
 
 ### High availability clusters

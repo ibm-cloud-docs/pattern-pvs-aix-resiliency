@@ -1,12 +1,12 @@
 ---
 
 copyright:
-  years: 2025
-lastupdated: "2025-12-18"
+  years: 2024, 2026
+lastupdated: "2026-12-04"
 
 keywords:
 
-subcollection: pattern-pvs-aix-resiliency
+keywords: aix, powervs, resiliency
 
 ---
 
@@ -32,7 +32,7 @@ And how to deploy two different Disaster Recovery options:
 Additionally, the guide explains how to restore AIX from backup using mksysb images.
 
 ## Before you begin
-{: #pvs-prereqs}
+{: #pvs-before}
 
 Before we begin, make sure that the following resources are in places as prerequisites.
 
@@ -53,14 +53,14 @@ Before we begin, make sure that the following resources are in places as prerequ
 #### Prerequisites for Disaster Recovery with GRS:
 {: #grs-prereqs}
 
-- Two PowerVS workspaces, one in the "main" Cloud datacenter and one in the "secondary". Make sure they are selected based on the available GRS pairs. GRS pairs available in IBM Cloud: [Global Replication Services](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS)
+- Two PowerVS workspaces, one in the "main" Cloud datacenter and one in the "secondary". Make sure they are selected based on the available GRS pairs. GRS pairs available in IBM Cloud: [Global Replication Services](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS)
 - One Global Transit Gateway to connect the two regions together.
-- IBM Cloud CLI setup [Setup IBM Cloud CLI](https://cloud.ibm.com/docs/cli?topic=cli-getting-started)
+- IBM Cloud CLI setup [Setup IBM Cloud CLI](/docs/cli?topic=cli-getting-started)
 
 #### Prerequisites for Global Replication services with Disaster Recovery Automation:
 {: #prereqs-grs-dra}
 
-Follow the steps in: [Disaster Recovery Automation](https://cloud.ibm.com/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started#prereqs)
+Follow the steps in: [Disaster Recovery Automation](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started#prereqs)
 We do not need the VPC schematics ID as we are going to use our own VPC with its subnet configured to a public gateway.
 
 - Two PowerVS workspaces, one in the "main" Cloud data center and one in the "secondary". Make sure they are selected based on the available GRS pairs.
@@ -135,15 +135,15 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 
 7. Wait until the VRG state becomes "Consistent copying"
 
-8. The GRS secondary storage volume, called auxiliary volumes, are now created at the secondary region, however they cannot be seen under the secondary PowerVS workspace until they get "Onboarded". To "Onboard" an auxiliary storage volume the user need IBM Cloud CLI. Use [Onboard Auxiliary volumes](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#onboarding-an-auxiliary-volume) to make the auxiliary volumes available at the secondary site.
+8. The GRS secondary storage volume, called auxiliary volumes, are now created at the secondary region, however they cannot be seen under the secondary PowerVS workspace until they get "Onboarded". To "Onboard" an auxiliary storage volume the user need IBM Cloud CLI. Use [Onboard Auxiliary volumes](/docs/power-iaas?topic=power-iaas-getting-started-GRS#onboarding-an-auxiliary-volume) to make the auxiliary volumes available at the secondary site.
 
 9. Once the Auxiliary volumes can be seen at the secondary PowerVS workspace, they can be added to the secondary AIX LPAR. Both the boot and the data disks should be attached to the secondary AIX LPAR.
 
-10. Perform a failover from primary site to secondary site [GRS manual failover](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#failover-sec-loc)
+10. Perform a failover from primary site to secondary site [GRS manual failover](/docs/power-iaas?topic=power-iaas-getting-started-GRS#failover-sec-loc)
 
-11. Perform a fallback from secondary site to primary site [GRS manual fallback](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#fallback-prim-loc)
+11. Perform a fallback from secondary site to primary site [GRS manual fallback](/docs/power-iaas?topic=power-iaas-getting-started-GRS#fallback-prim-loc)
 
-12. To clear up GRS storage volumes see [Deleting GRS enabled Storage volume](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol)
+12. To clear up GRS storage volumes see [Deleting GRS enabled Storage volume](/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol)
 
 ### Deploying AIX Disaster Recovery configuration with Disaster Recovery Automation
 {: #deploy-dra}
@@ -154,7 +154,7 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 
 2. Create a Global Transit Gateway and add the primary PowerVS workspace to it. Do not add the secondary PowerVS workspace as it will be done when we deploy the Disaster Recovery Automation from the IBM Cloud Catalog.
 
-3. Create a VPC in the secondary Region. The VPC will be used to place our Public Gateway Virtual Machine. The Public Gateway is going to allow the ksys orchestrator LPAR to reach IBM Cloud Services. Follow the steps to configure Public Gateway: [Enable Communication via VPC](https://cloud.ibm.com/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch#procedure-ena-ppro-comm)
+3. Create a VPC in the secondary Region. The VPC will be used to place our Public Gateway Virtual Machine. The Public Gateway is going to allow the ksys orchestrator LPAR to reach IBM Cloud Services. Follow the steps to configure Public Gateway: [Enable Communication via VPC](/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch#procedure-ena-ppro-comm)
 
 4. Deploy the Disaster Recovery Automation from the IBM Cloud Catalog. Search for Power Virtual Server DR Automation "Select a location" should be set to Global, Global is the only location that allows us to select PowerVS DR Automation Pricing Plan. Do not go with the private one as that is for between on-prem and IBM Cloud. Add a name to the service and a resource group.
 
@@ -163,24 +163,24 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 6. Guidance to fill out the configuration menu:
 
     | Question | Value |
-    | -------- | ------|
+    | - | - |
     | DR Orchestrator name | Can be anything
-    |DR Orchestrator password | Is the password for root user(will be used to login to the orchestrator interface from the internet) |
+    | DR Orchestrator password | Is the password for root user(will be used to login to the orchestrator interface from the internet) |
     | IBM Cloud API key | The API key for the cloud user. |
     | DR location | The location of the DR PowerVS workspace (where we want to restore our LPAR). The ksys orchestrator will be placed there as well. |
-    |Custom VPC | Use manually created proxy VSI|
-    |Proxy details | Use the Private IP address of the proxy server and the squid port, eg.: 10.83.64.5:3128 |
+    | Custom VPC | Use manually created proxy VSI|
+    | Proxy details | Use the Private IP address of the proxy server and the squid port, eg.: 10.83.64.5:3128 |
     | DR Power Virtual Server workspace |The name of the secondary PVS workspace, that resides in the DR location.|
-    |Use a secret | Untick the box and select the ssh key name for ssh key. |
-    |Storage tier | Tier for the ksys orchestrator to run on. |
-    |Machine type | What type of power machine will host the ksys orchestrator  |
+    | Use a secret | Untick the box and select the ssh key name for ssh key. |
+    | Storage tier | Tier for the ksys orchestrator to run on. |
+    | Machine type | What type of power machine will host the ksys orchestrator |
    {: caption="Guidance for configuration menu" caption-side="bottom"}
 
 7. Reach the ksys orchestrator via web browser to configure the DRA:
 
     https://private_IP_of_ksys_orchestrator:3000
 
-8. Add Sites Add the two sites to the configuration, again, they must be GRS enabled regions. ![DRA_site_configuration](images/DRA_Site_Config.svg "DRA Site Configuration"){: caption="Figure 1: Configure Sites with DRA" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
+8. Add Sites Add the two sites to the configuration, again, they must be GRS enabled regions. ![DRA_site_configuration](images/DRA_Site_Config.svg "DRA Site Configuration"){: caption="Configure Sites with DRA" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
 
 9. Manage VM
 - Create New Session
@@ -188,13 +188,13 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 - Select the target PowerVS workspace on the right side
 - Name your Work Group at Work Group Name
 - Save the settings
-- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs. ![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Figure 2: Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
+- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs. ![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
 
 10. After checking the summary -> Submit & Deploy
 
 11. Failover to the secondary site
 - Select the work group that contains the primary LPAR
-- Select Move Work Group at the top left ![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="Figure 3: LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
+- Select Move Work Group at the top left ![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
 
 12. Check the events logged in the ksys orchestrator web page, additionally the progression can be verified by checking the secondary site's PowerVS workspace.
 
@@ -209,8 +209,8 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
 
 2. Save mksysb images in Cloud Object Storage (COS), download them to a freshly installed AIX with S3, and restore mksysb with alt_disk_install utilities. This option does not require a NIM server, however it is always recommended to have at least one NIM server in an AIX environment.
     - Install and configure aws-cli to be installed on the AIX system:
-        - Install on AIX: [AWS CLI how to](https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#migration-icos)
-        - Configure on AIX: [AWS configure](https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-aws-cli#aws-cli-config)
+        - Install on AIX: [AWS CLI how to](/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#migration-icos)
+        - Configure on AIX: [AWS configure](/docs/cloud-object-storage?topic=cloud-object-storage-aws-cli#aws-cli-config)
 
     - Download the mksysb image from the configured COS bucket with AWS CLI
 

@@ -1,12 +1,12 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2024-07-03"
+  years: 2024, 2026
+lastupdated: "2026-12-04"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords:
+keywords: aix, powervs, resiliency
 
 ---
 
@@ -55,7 +55,7 @@ Here are some key considerations when deploying the Secure Automated Backup with
 
 - This third-party product is provided by a vendor outside of {{site.data.keyword.cloud_notm}} and is subject to a separate agreement between you and the third party if you accept their terms. {{site.data.keyword.cloud_notm}} is not responsible for the product and makes no privacy, security, performance, support, or other commitments regarding the product.
 
-For sizing and configuration information, reach out to [Cobalt Iron support](https://www.cobaltiron.com/) For information about the methods, see [Secure Automated Backup with Compass summary](https://cloud.ibm.com/catalog/services/cobalt-iron---secure-automated-backup-with-compass?catalog_query=aHR0cHM6Ly9jbG91ZC5pYm0uY29tL2NhdGFsb2c%2Fc2VhcmNoPWNvbXBhc3Mjc2VhcmNoX3Jlc3VsdHM%3D){: external}.
+For sizing and configuration information, reach out to [Cobalt Iron support](https://www.cobaltiron.com/){: external}. For information about the methods, see [Secure Automated Backup with Compass summary](/catalog/services/cobalt-iron---secure-automated-backup-with-compass?catalog_query=aHR0cHM6Ly9jbG91ZC5pYm0uY29tL2NhdGFsb2c%2Fc2VhcmNoPWNvbXBhc3Mjc2VhcmNoX3Jlc3VsdHM%3D).
 
 - The ROI Estimator can be found [ROI Estimator](https://cobaltiron.valuestoryapp.com/savings-calculator/?mediafly_tco_calculator_conversion_source=site-heroslider){: external}.
 
@@ -65,7 +65,7 @@ For sizing and configuration information, reach out to [Cobalt Iron support](htt
 
 - The Compass Commander UI is in the {{site.data.keyword.cloud_notm}} and accessible from the {{site.data.keyword.cloud_notm}} cloud. It is external to the VPC, SSO enabled.
 
-![Baas](images/baas.svg "Baas Diagram"){: caption="Figure 1: Secure Automated Backup with Compass" caption-side="bottom"}{: external download="baas.svg"}
+![Baas](/images/baas.svg "Baas Diagram"){: caption="Figure 1: Secure Automated Backup with Compass" caption-side="bottom"}{: external download="baas.svg"}
 
 ## Design considerations: High availability
 {: #ha-considerations}
@@ -76,17 +76,17 @@ By default, {{site.data.keyword.powerSys_notm}}s are restarted on a different ho
 
 For more information on POWERHA, see [High availability and disaster recovery](/docs/power-iaas?topic=power-iaas-ha-dr).
 
-PowerHA supports resource optimization high availability (ROHA) for AIX instances on {{site.data.keyword.powerSys_notm}}. However, this is not discussed in this pattern, ROHA is another level of automation that is built into PowerHA that might be considered. It enables clustered instances to automatically adjust central processing units (CPUs) and memory resources, which allows organizations to be more efficient in their overall use and consumption of those resources. For more information on configuring and by using ROHA with {{site.data.keyword.powerSys_notm}}, see [Resource Optimized High Availability in Cloud](https://www.ibm.com/docs/en/powerha-aix/7.2.x?topic=administering-resources-optimized-high-availability-in-cloud){: external}.
+PowerHA supports resource optimization high availability (ROHA) for AIX instances on {{site.data.keyword.powerSys_notm}}. However, this is not discussed in this pattern, ROHA is another level of automation that is built into PowerHA that might be considered. It enables clustered instances to automatically adjust central processing units (CPUs) and memory resources, which allows organizations to be more efficient in their overall use and consumption of those resources. For more information on configuring and by using ROHA with {{site.data.keyword.powerSys_notm}}, see [Resource Optimized High Availability in Cloud](/docs/en/powerha-aix/7.2.x?topic=administering-resources-optimized-high-availability-in-cloud){: external}.
 
 The following figure shows a configuration that uses PowerHA Standard Edition, the nodes are in the same Availability Zone and configured with shared storage volumes.
 
-![Standard PHA](/images/standardpha.svg "Standard PHA Diagram"){: caption="Figure 2: Local PowerHA Architecture" caption-side="bottom"}{: external download="standardpha.svg"}
+![Standard PHA](/images/standardpha.svg "Standard PHA Diagram"){: caption="Local PowerHA Architecture" caption-side="bottom"}{: external download="standardpha.svg"}
 
 In this configuration, both nodes have simultaneous access to the shared disks and own the same disk resources. As the disks are shared, consider using LVM mirroring to protect the data from volume failures. There is no takeover of shared disks if a node leaves the cluster, since the peer node already has the shared volume in a Read-only, varied on state. Once the resources fail over to the peer node, the volume group becomes writeable.
 
 The following figure shows a configuration that uses PowerHA Enhanced Edition with GLVM (sync).
 
-![Enhanced PHA](/images/enhancedpha.svg "Enhanced PHA Diagram"){:caption="Figure 3: Local Enhanced PowerHA Architecture" caption-sid="bottom"}{external download="enhancedpha.svg"}
+![Enhanced PHA](/images/enhancedpha.svg "Enhanced PHA Diagram"){: caption="Local Enhanced PowerHA Architecture" caption-side="bottom"}{: external download="enhancedpha.svg"}
 
 In this configuration, the nodes are placed into two different Availability Zones, therefore they do not have access to the same storage volumes. GLVM is used to replicate the data between the two nodes. By using sync mode of GLVM, we can make sure that the most recent data is ready to be used on the peer node at all times.
 
@@ -117,7 +117,7 @@ Review the key capabilities for disaster recovery design considerations:
 
 When a write operation is issued to a source volume, the changes are typically propagated to the target volume a few seconds after the data is written to the source volume. However, changes can occur on the source volume before the target volume verifies that it received the change. Because consistent copies of data are formed on the secondary site at set intervals, data loss is determined by the amount of time since the last consistency group was formed. If the system fails, Global Mirror might lose some data that was transmitted when the failure occurred.
 
-For more information, see [Global Replication Services Solution using {{site.data.keyword.IBM_notm}} {{site.data.keyword.powerSys_notm}}](https://cloud.ibm.com/media/docs/downloads/power-iaas/Global_Replication_Services_Solution_using_IBM_Power_Virtual_Server.pdf){: external}.
+For more information, see [Global Replication Services Solution using {{site.data.keyword.IBM_notm}} {{site.data.keyword.powerSys_notm}}](/media/docs/downloads/power-iaas/Global_Replication_Services_Solution_using_IBM_Power_Virtual_Server.pdf){: external}.
 
 Consider Disaster Recovery Automation (DRA) with GRS integration. With the DRA, simplify and automate operations of the disaster recovery solution. Using the ksys orchestrator web page we can create work groups (WG) for Logical Partitions that we want to protect. The WGs (with all their corresponding LPARs) then can be moved automatically to the secondary site.
 
@@ -133,10 +133,10 @@ Disaster Recovery Automation capabilities:
 - Administrative Functions
     - Reduce outage time by activating your application on another {{site.data.keyword.IBM_notm}} site while performing required maintenance
 
-- How to get started: (https://cloud.ibm.com/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started)
+- How to get started: (/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started)
 
 - Validate [data center pairings](/docs/power-iaas?topic=power-iaas-getting-started-GRS) available for global replication service.
 
 The following image illustrates the use of GRS as the DR solution between two cloud data centers.
 
-![GRS](/images/grs.svg "GRS Diagram"){: caption="Figure 3: GRS Architecture" caption-side="bottom"}{: external download="grs.svg"}
+![GRS](/images/grs.svg "GRS Diagram"){: caption="GRS Architecture" caption-side="bottom"}{: external download="grs.svg"}

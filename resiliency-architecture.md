@@ -1,14 +1,16 @@
 ---
 
 copyright:
-  years: 2025
-lastupdated: "2025-12-16"
+  years: 2024, 2026
+lastupdated: "2026-12-04"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords:
+keywords: aix, powervs, resiliency
 
 ---
+
+{{site.data.keyword.attribute-definition-list}}
 
 # Architecture decisions for resiliency
 {: #resiliency-architecture}

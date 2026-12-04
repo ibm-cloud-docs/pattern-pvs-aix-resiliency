@@ -1,12 +1,10 @@
 ---
 
 copyright:
-  years: 2025
-lastupdated: "2025-12-16"
+  years: 2024, 2026
+lastupdated: "2026-12-04"
 
 subcollection: pattern-pvs-aix-resiliency
-
-keywords:
 
 authors:
 - name: Jose Ocasio and Anne Mcdermaid
@@ -19,12 +17,14 @@ docs: /docs/pattern-pvs-aix-resiliency
 
 content-type: reference-architecture
 
+keywords: aix, powervs, resiliency
+
 ---
 
 {{site.data.keyword.attribute-definition-list}}
 
 # {{site.data.keyword.powerSysFull}} resiliency on AIX
-{: #power-virtual-server-on-AIX}
+{: #power-virtual-server-on-aix}
 {: toc-content-type="reference-architecture"}
 {: toc-version="1.0"}
 
@@ -98,22 +98,22 @@ Following the Architecture Design Framework, Resiliency for PowerVS covers desig
 ## Components
 {: #component-list}
 
-| Category      | Solution Components                                                                                                       | How it is used in a solution                                                                                                      |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Compute            | PowerVS LPARs                                                                                                                 | - High availability workload virtual servers  \n - Disaster Recovery workload virtual servers  \n - Global Replication Service (GRS) Controllers |
-|                    | VPC VSI                                                                                                                       | Compute for NGFW and management tools                                                                                                  |
-| Storage            | Flash Storage from {{site.data.keyword.IBM_notm}} FS9500 series devices                                                                                  | Web, application, database storage Storage for GRS                                                                                  |
-|                    | [Cloud Object Storage](/docs/cloud-object-storage?topic=cloud-object-storage-about-cloud-object-storage) | - long-term backup archive  \n -  Logs                                                                                                      |
-| Networking         | {{site.data.keyword.dl_full_notm}}                                                                                                          | Enterprise to cloud network connectivity                                                                                            |
-|                    | Transit Gateway (TGW)                                                                                                         | Connectivity between PowerVS and VPCs                                                                                               |
-|                    | Public Gateway | Connectivity between ksys orchestrators and Cloud Services
-|                    | Service Endpoints                                                                                                             | Private network access to cloud services such {{site.data.keyword.logs_full_notm}}, Cloud Object Storage.                                                 |
-|                    | [Global Transit Gateway (GTGW)](/docs/transit-gateway?topic=transit-gateway-about)                       | Provides PowerVS and VPC connectivity in different regions (global routing)                                                         |
-|                    | [DNS Services](/docs/dns-svcs?topic=dns-svcs-about-dns-services)                                         | Private DNS resolution                                                                                                              |
-| Security           | Next-Generation Firewall (NGFW)                                                                                               | Provide IDS/IPS and edge firewall capabilities                                                                                      |
-| Resiliency         | Secure automated backup with Compass                                                                                          | Backups for AIX workloads                                                                                                           |
-|                    | PowerHA Standard                                                                                                              | Local OS level between two LPARS                                                                                                    |
-|                    | PowerHA Enhanced | HA between two AZs with GLVM
-|                    | Global Replication Service and {{site.data.keyword.IBM_notm}} Toolkit for AIX Full System Replication                                                      | SAN to SAN replication between two {{site.data.keyword.cloud_notm}} data centers                                                                           |
-| Service Management | {{site.data.keyword.logs_full_notm}} {{site.data.keyword.monitoringlong_notm}}                                                | Apps, Audit, and operational logs monitor platform metrics                                                                          |
+| Category | Solution Components | How it is used in a solution |
+| - | - | - |
+| Compute | PowerVS LPARs | - High availability workload virtual servers  \n - Disaster Recovery workload virtual servers  \n - Global Replication Service (GRS) Controllers |
+| | VPC VSI | Compute for NGFW and management tools |
+| Storage | Flash Storage from {{site.data.keyword.IBM_notm}} FS9500 series devices | Web, application, database storage Storage for GRS |
+| | [Cloud Object Storage](/docs/cloud-object-storage?topic=cloud-object-storage-about-cloud-object-storage) | - long-term backup archive  \n -  Logs |
+| Networking | {{site.data.keyword.dl_full_notm}} | Enterprise to cloud network connectivity |
+| | Transit Gateway (TGW) | Connectivity between PowerVS and VPCs |
+| | Public Gateway | Connectivity between ksys orchestrators and Cloud Services |
+| | Service Endpoints | Private network access to cloud services such {{site.data.keyword.logs_full_notm}}, Cloud Object Storage. |
+| | [Global Transit Gateway (GTGW)](/docs/transit-gateway?topic=transit-gateway-about) | Provides PowerVS and VPC connectivity in different regions (global routing) |
+| | [DNS Services](/docs/dns-svcs?topic=dns-svcs-about-dns-services) | Private DNS resolution |
+| Security | Next-Generation Firewall (NGFW) | Provide IDS/IPS and edge firewall capabilities |
+| Resiliency | Secure automated backup with Compass | Backups for AIX workloads |
+| | PowerHA Standard | Local OS level between two LPARS |
+| | PowerHA Enhanced | HA between two AZs with GLVM |
+| | Global Replication Service and {{site.data.keyword.IBM_notm}} Toolkit for AIX Full System Replication | SAN to SAN replication between two {{site.data.keyword.cloud_notm}} data |
+| Service Management | {{site.data.keyword.logs_full_notm}} {{site.data.keyword.monitoringlong_notm}} | Apps, Audit, and operational logs monitor platform metrics |
 {: caption="Resiliency for PowerVS components" caption-side="bottom"}

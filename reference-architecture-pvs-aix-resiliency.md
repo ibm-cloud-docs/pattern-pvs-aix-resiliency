@@ -9,8 +9,6 @@ subcollection: pattern-pvs-aix-resiliency
 authors:
 - name: Jose Ocasio and Anne Mcdermaid
 
-version: 1.0
-
 deployment-url:
 
 docs: /docs/pattern-pvs-aix-resiliency
@@ -26,7 +24,6 @@ keywords: aix, powervs, resiliency
 # {{site.data.keyword.powerSysFull}} resiliency on AIX
 {: #power-virtual-server-on-aix}
 {: toc-content-type="reference-architecture"}
-{: toc-version="1.0"}
 
 This is a baseline solution pattern containing the design and architecture decisions for a PowerVS resiliency solution for AIX workloads to meet common requirements as noted in this use case. Actual solutions depend on the specific requirements that are set by the client. Review the following summary of the use case for this reference architecture:
 

@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-08"
 
 keywords:
 
@@ -218,11 +218,17 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
 
     - restore mksysb to an empty disk (same size as the rootvg disk where the mksysb was generated)
 
+    ```text
     $ alt_disk_mksysb -m /tmp/mksysb/mksysbfile -d hdiskX -k
+    ```
+    {: codeblock}
 
     - The alt_disk_mksysb automatically sets the bootlist, restart the LPAR to boot from the restored disk volume.
 
+    ```text
     $ shutdown -Fr
+    ```
+    {: codeblock}
 
 
 3. Save mksysb images into Cloud Object Storage (COS) and restore the system by creating PowerVS workspace images using the Cloud GUI.
@@ -230,11 +236,18 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
 - The mksysb can be turned into an ova file with "create_ova" command. See the following as an example to restore mksysb from COS by turning it into an ova image:
     - Create an mksysb on AIX (exclude not needed files with /etc/exclude.rootvg)
 
+    ```text
     $ mksysb -e -i -X /install/mksysb/saixmk
+    ```
+    {: codeblock}
 
     - Create an ova image with create_ova command, this requires an empty disk (same size as the rootvg disk) as it restores the AIX to turn the mksysb into an ova file.
 
+    ```text
     $ nohup create_ova -o /install/ova -d hdisk0 -i /install/mksysb/saixmk -t aix &
+        ```
+    {: codeblock}
+
     - Create a COS and a COS bucket under the IBM Cloud account.
 
     - Create service credentials for the COS with HMAC key enabled (this will be needed to create a boot image) Make sure that you set Manager as a role or equal in IAM for Cloud Object Storage resource.Note down the HMAC access key and secret access key.
@@ -244,7 +257,11 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
     - Run cfgmgr command on AIX to configure the new boot volume.
     - Set the bootlist to point to the new disk.
     - Restart the LPAR to make it boot from the restored ova image
+
+    ```text
      $ shutdown -Fr
+    ```
+    {: codeblock}
 
 ### Restore AIX LPAR with Instance Snapshots
 {: #restore-snapshots}

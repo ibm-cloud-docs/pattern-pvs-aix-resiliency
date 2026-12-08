@@ -69,7 +69,7 @@ We do not need the VPC schematics ID as we are going to use our own VPC with its
 - API key for the cloud account user who will deploy the DRA.
 
 
-### Deploying AIX High Availability with Standard PowerHA in a single Availability Zone
+## Deploying AIX High Availability with Standard PowerHA in a single Availability Zone
 {: #deployment-steps}
 
     The following steps will help you deploy an AIX PowerHA cluster with shared storage. The two nodes are placed into the same AZ but different Power Servers. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
@@ -98,7 +98,7 @@ Make sure that the workspace is PER enabled.
 
 We have now two AIX LPARs created on two different Power servers, with Shared storage that can be configured with LVM mirroring.
 
-### Deploying AIX High Availability with Enhanced edition PowerHA with GLVM (sync mode)
+## Deploying AIX High Availability with Enhanced edition PowerHA with GLVM (sync mode)
 {: #deploy-ha-enhanced}
 
 The following steps will help you deploy an AIX PowerHA cluster with GLVM, syncing data across two Availability Zones. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
@@ -116,7 +116,7 @@ glvm.rpv.server 5.4.1.0  - This can be found on each newly installed (using IBM 
 
 Note that the two nodes will have different IP subnets and different service IP addresses. This is because we need to connect the two with Transit Gateway and we cannot use the same IP subnets on the TGW.
 
-### Deploying AIX Disaster Recovery configuration with GRS and manual configuration.
+## Deploying AIX Disaster Recovery configuration with GRS and manual configuration.
 {: #deploy-dr}
 
 The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss always excepted during failover.
@@ -145,7 +145,7 @@ The following steps will help you deploy AIX systems with GRS enabled storage vo
 
 12. To clear up GRS storage volumes see [Deleting GRS enabled Storage volume](/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol)
 
-### Deploying AIX Disaster Recovery configuration with Disaster Recovery Automation
+## Deploying AIX Disaster Recovery configuration with Disaster Recovery Automation
 {: #deploy-dra}
 
 The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss is always expected after a failover. We are going to use Disaster Recovery Automation to automate the failover and fallback operations. This deployment guide will only describe the configuration without ksys High Availability.
@@ -266,7 +266,7 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
     ```
     {: codeblock}
 
-### Restore AIX LPAR with Instance Snapshots
+## Restore AIX LPAR with Instance Snapshots
 {: #restore-snapshots}
 
     Instance snapshots save the state of a set of volumes attached to a virtual server instance at a specific time. When an instance snapshot is restored, data is reverted to the time the instance snapshot was taken.

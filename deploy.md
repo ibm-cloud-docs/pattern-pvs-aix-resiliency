@@ -214,7 +214,10 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
 
     - Download the mksysb image from the configured COS bucket with AWS CLI
 
+    ```text
     $ aws s3 cp s3://bucketname/mksysbimage /tmp/mksysb --endpoint-url https://s3.private.eu-de.cloud-object-storage.appdomain.cloud
+    ```
+    {: codeblock}
 
     - restore mksysb to an empty disk (same size as the rootvg disk where the mksysb was generated)
 
@@ -245,7 +248,7 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
 
     ```text
     $ nohup create_ova -o /install/ova -d hdisk0 -i /install/mksysb/saixmk -t aix &
-        ```
+    ```
     {: codeblock}
 
     - Create a COS and a COS bucket under the IBM Cloud account.
@@ -259,7 +262,7 @@ In IBM Cloud there are several supported ways to restore an AIX Operating system
     - Restart the LPAR to make it boot from the restored ova image
 
     ```text
-     $ shutdown -Fr
+    $ shutdown -Fr
     ```
     {: codeblock}
 

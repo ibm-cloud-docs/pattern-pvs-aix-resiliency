@@ -2,11 +2,11 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, high availability, disaster recovery, backup
 
 ---
 
@@ -15,39 +15,55 @@ keywords: aix, powervs, resiliency
 # Overview
 {: #overview}
 
-The Deploying Resilient AIX workloads on {{site.data.keyword.powerSys_notm}} pattern deploys a multi-region solution on {{site.data.keyword.powerSysShort}} that includes backup, high availability, and disaster recovery. This pattern can be used to provide an all-in approach for deploying a resilient power architecture within the {{site.data.keyword.powerSysShort}} for AIX workloads.
+The Deploying resilient AIX workloads on {{site.data.keyword.powerSysFull}} pattern describes a multi-region solution that includes backup, high availability, and disaster recovery for AIX workloads. Use this pattern as a complete approach to designing a resilient architecture for AIX on {{site.data.keyword.powerSys_notm}}.
 {: shortdesc}
 
-The solution does not address application or database level high available design.
-{: note}
+The pattern supports the following capabilities:
 
-- It can support up to 99.99% infrastructure availability when deployed as a multi-region.
+- Infrastructure availability targets of up to 99.99% when the solution is deployed across two regions. Availability is a design target, not a service guarantee. See [Resiliency design](/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-resiliency-design#dr-design).
 
-- It can support local high availability to protect from immediate LPAR failure.
+- Local high availability that protects workloads from the failure of a single virtual server instance or host.
 
-- It can support backups for AIX workloads to protect against data loss and can support disaster recovery scenarios.
+- Backups that protect AIX workloads against data loss.
 
-- It can support out-of-region disaster recovery.
+- Out-of-region disaster recovery.
 
-The {{site.data.keyword.powerSysShort}} resiliency pattern is intended to:
+This pattern covers {{site.data.keyword.powerSys_notm}} in IBM data centers only. It doesn't cover the {{site.data.keyword.powerSys_notm}} Private Cloud offering in a client location. Global Replication Services (GRS) doesn't replicate between the two offerings.
+{: important}
 
-- Accelerate and simplify solution design by providing a standard {{site.data.keyword.cloud_notm}} deployment architecture reference following the {{site.data.keyword.IBM_notm}} Architecture Design Framework.
+The {{site.data.keyword.powerSys_notm}} resiliency pattern is intended to:
 
-- Provide a prescriptive, end-to-end enterprise-class solution design, with diagrams, component architecture decisions along with rationale for cloud component selection for a resilient architecture.
+- Accelerate and simplify solution design by providing a standard {{site.data.keyword.cloud_notm}} deployment architecture that follows the {{site.data.keyword.IBM_notm}} Architecture Design Framework.
 
-- Ensure that requirements can be met from a performance, system availability, and security perspective.
+- Provide a prescriptive, end-to-end solution design, with diagrams, architecture decisions, and the rationale for each cloud component.
 
-## Pattern Considerations
+- Help ensure that performance, availability, and security requirements can be met.
+
+## Terminology
+{: #terminology}
+
+This pattern uses the following terms, which match the [Getting started with {{site.data.keyword.powerSys_notm}}](/docs/power-iaas?topic=power-iaas-getting-started) documentation:
+
+Workspace
+:   A container for all {{site.data.keyword.powerSys_notm}} instances in a specific location.
+
+Virtual server instance (LPAR)
+:   A {{site.data.keyword.powerSys_notm}} instance. Each instance is a logical partition (LPAR) on an IBM Power server.
+
+Location and region
+:   A location is a data center where you create a workspace. A region is a multizone region (MZR) that contains one or more locations.
+
+## Pattern considerations
 {: #considerations}
 
-- Backup AIX data using a managed backup service.
+- Back up AIX data with a managed backup service.
 
-- Provide OS level local high availability between two AIX LPARs.
+- Provide operating system level high availability between two AIX virtual server instances.
 
-- Provide a disaster recovery solution using SAN to SAN replication between two regions.
+- Provide disaster recovery with storage area network (SAN) to SAN replication between two regions.
 
-Always validate offerings are available in the regions you are deploying by using the [{{site.data.keyword.cloud_notm}} portal](https://cloud.ibm.com/login){: external}.
+Validate that each offering is available in the locations where you plan to deploy. See [{{site.data.keyword.powerSys_notm}} locations](/docs/power-iaas?topic=power-iaas-ibm-cloud-reg).
 {: note}
 
-Resiliency needs to be considered for both the infrastructure and application levels. This pattern doesn't address application or database level high availability design. Consider latency between environments before deciding on a replication method. Consider options for synchronous and asynchronous replication when designing database replication to meet the requirements.
+Consider resiliency at both the infrastructure and application levels. This pattern doesn't address application or database high availability design. Consider latency between environments before you choose a replication method, and evaluate synchronous and asynchronous options when you design database replication.
 {: note}

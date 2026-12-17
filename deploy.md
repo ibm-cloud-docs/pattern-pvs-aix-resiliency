@@ -2,279 +2,311 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-08"
+lastupdated: "2026-12-17"
 
-keywords:
+subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, powerha, global replication services, dr automation, mksysb
 
 ---
 
 {{site.data.keyword.attribute-definition-list}}
 
-
-# Deploying Resilient AIX workloads on {{site.data.keyword.powerSys_notm}}
+# Deploying resilient AIX workloads on {{site.data.keyword.powerSys_notm}}
 {: #deploy}
 
-This deployment guide outlines steps required to deploy AIX resilient environments in IBM Cloud PowerVS.
+This deployment guide describes how to deploy resilient AIX environments on {{site.data.keyword.powerSysFull}}.
+{: shortdesc}
 
-This is written for customers who need a resilient solution for their AIX LPARs in a multizone and multiregional layout. It details several different resiliency scenarios that can be deployed in PowerVS to protect business critical workloads running on AIX.
-This guide only includes Operating system related resiliency methods and does not go into application or database layers.
+This guide is for clients who need resilient AIX instances across multiple zones and regions. It describes several resiliency scenarios that protect business-critical workloads on AIX. It covers operating system resiliency only, not the application or database layers.
 
-The guide details how to deploy two different High availbility options:
-- High Availability within a single Availability Zone (AZ)
-- High Availability between two Availability Zones
+The guide describes how to deploy the following high availability options:
 
-And how to deploy two different Disaster Recovery options:
-- Disaster Recovery with Global Replication Services (GRS)
-- Disaster Recovery with Global Replication Services and Disaster Recovery Automation (DRA)
+- High availability within one zone
+- High availability across two zones
 
-Additionally, the guide explains how to restore AIX from backup using mksysb images.
+It also describes the following disaster recovery options:
+
+- Disaster recovery with Global Replication Services (GRS)
+- Disaster recovery with GRS and HA and DR Automation for {{site.data.keyword.powerSys_notm}}
+
+Finally, it describes how to set up backups and how to restore AIX from `mksysb` images or instance snapshots.
 
 ## Before you begin
 {: #pvs-before}
 
-Before we begin, make sure that the following resources are in places as prerequisites.
+Review [Getting started with {{site.data.keyword.powerSys_notm}}](/docs/power-iaas?topic=power-iaas-getting-started), and make sure that the following prerequisites are in place.
 
 ### Prerequisites
 {: #pvs-prereqs}
 
-    Configure VPN (site-to-site or client-to-site) to reach the subnets of the PowerVS workspaces
-    Make sure to create an ssh_key in the PowerVS workspaces once they are created.
+- An {{site.data.keyword.cloud_notm}} account with the IAM access to create {{site.data.keyword.powerSys_notm}}, VPC, and {{site.data.keyword.tg_short}} resources.
+- A cost estimate for the solution. Use the [{{site.data.keyword.cloud_notm}} cost estimator](https://cloud.ibm.com/estimator){: external}.
+- PER-enabled workspaces in locations that support the services that you plan to use. See [{{site.data.keyword.powerSys_notm}} locations](/docs/power-iaas?topic=power-iaas-ibm-cloud-reg).
+- Connectivity from the on-premises network to the workspace subnets through {{site.data.keyword.dl_full_notm}}, or through a site-to-site or client-to-site VPN to a VPC that is attached to the same {{site.data.keyword.tg_short}}. You can't create a Cloud Connection or a VPN connection in a PER workspace.
+- An SSH key in each workspace after you create it.
 
-#### Prerequisites for High Availability with PowerHA:
+### Prerequisites for high availability with PowerHA
 {: #ha-prereqs}
 
-- Two PowerVS workspaces, both placed in one region but in different AZs
-- PowerHA standard edition for local AZ High availability
-- PowerHA enhanced edition with GLVM for High availability between AZs
-- One Local transit gateway to connect the two AZs together
+- Subscription-based PowerHA SystemMirror licenses. Licenses that are bought outside a subscription model aren't eligible on {{site.data.keyword.powerSys_notm}}.
+- PowerHA SystemMirror Standard Edition for high availability within one zone.
+- PowerHA SystemMirror Enterprise Edition with GLVM for high availability across zones.
+- For high availability across zones: two {{site.data.keyword.powerSys_notm}} workspaces in different zones of the same region, connected by a local {{site.data.keyword.tg_short}}. The region must have at least two {{site.data.keyword.powerSys_notm}} zones.
 
-#### Prerequisites for Disaster Recovery with GRS:
+### Prerequisites for disaster recovery with GRS
 {: #grs-prereqs}
 
-- Two PowerVS workspaces, one in the "main" Cloud datacenter and one in the "secondary". Make sure they are selected based on the available GRS pairs. GRS pairs available in IBM Cloud: [Global Replication Services](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS)
-- One Global Transit Gateway to connect the two regions together.
-- IBM Cloud CLI setup [Setup IBM Cloud CLI](/docs/cli?topic=cli-getting-started)
+- Two {{site.data.keyword.powerSys_notm}} workspaces, one in the primary location and one in the secondary location. Choose them from the [supported GRS location pairs](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS).
+- A global {{site.data.keyword.tg_short}} that connects the two regions.
+- The [{{site.data.keyword.cloud_notm}} CLI](/docs/cli?topic=cli-getting-started).
 
-#### Prerequisites for Global Replication services with Disaster Recovery Automation:
+### Prerequisites for GRS with HA and DR Automation
 {: #prereqs-grs-dra}
 
-Follow the steps in: [Disaster Recovery Automation](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started#prereqs)
-We do not need the VPC schematics ID as we are going to use our own VPC with its subnet configured to a public gateway.
+Complete the [HA and DR Automation prerequisites](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started). You also need the following resources:
 
-- Two PowerVS workspaces, one in the "main" Cloud data center and one in the "secondary". Make sure they are selected based on the available GRS pairs.
-- One Global Transit Gateway to connect the two regions together.
-- Two VPCs placed in each data center for the public gateways that will be used by the ksys orchestrator LPARs.
-- API key for the cloud account user who will deploy the DRA.
+- Two {{site.data.keyword.powerSys_notm}} workspaces from a supported GRS location pair.
+- A global {{site.data.keyword.tg_short}} that connects the two regions.
+- An API key for the {{site.data.keyword.cloud_notm}} user who deploys HA and DR Automation.
+- A proxy server only if the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`). Place the proxy on a virtual server instance in a VPC that is attached to the {{site.data.keyword.tg_short}}.
 
-
-## Deploying AIX High Availability with Standard PowerHA in a single Availability Zone
+## Deploying high availability with PowerHA SystemMirror Standard Edition in one zone
 {: #deployment-steps}
 
-    The following steps will help you deploy an AIX PowerHA cluster with shared storage. The two nodes are placed into the same AZ but different Power Servers. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
+Use the following steps to deploy an AIX PowerHA cluster with shared storage. The two nodes are in the same zone but on different hosts. These steps cover the {{site.data.keyword.cloud_notm}} configuration only, not the PowerHA configuration on AIX.
 
+1. Create a PER-enabled {{site.data.keyword.powerSys_notm}} workspace in one zone.
 
-1. Create a PowerVS workspace within a single Availability Zone
+2. Create a server placement group.
 
-Make sure that the workspace is PER enabled.
+    1. Open the {{site.data.keyword.powerSys_notm}} workspace.
+    2. Select **Virtual server instances**.
+    3. Select **Server placement groups**, and click **Create group**.
+    4. Set the colocation policy to **Different server**.
 
-2. Create Server Placement Groups
+3. Create two AIX instances in the placement group, and configure them for PowerHA clustering.
 
-    - Go into the Power Virtual Server workspace
-    - Select Virtual Server instances
-    - Select Server Placement Groups and Create Group
-    - Make sure that the Colocation Policy is set to "Different Server"
+    1. Create shared storage volumes for the PowerHA repository disk and the data disks. In the **Create volume** menu, turn on **Shareable**.
+    2. Protect the shared volumes with LVM mirroring to avoid a single point of failure. Create the same number of shareable volumes again, and use the anti-affinity option against the first set of volumes. The anti-affinity option places the copies in different storage pools.
+    3. Attach the storage volumes to both AIX instances.
+    4. Configure LVM on both nodes so that each mirror pair uses volumes from different storage pools. Then configure PowerHA.
 
-3. Create Two AIX LPARs using the Colocation Policy and configure them for PowerHA clustering.
+You now have two AIX instances on two different hosts, with shared storage that is protected by LVM mirroring.
 
-    - Create shared storage volumes for PowerHA repository disk and data disks.
-    - In the Create Volume menu, make sure that the Shareable flag is ON.
-    - It is best practice to protect the shared volumes with LVM mirroring to avoid single point of failures in our HA setup. LVM mirroring can be achieved by creating the same amount of storage volumes (with Shareable flag ON) and using anti-affinity option against the previously created storage volumes in the Create Volume menu. This will make sure that the volumes will come from two different Storage Pools.
-    - Attach the storage volumes to the AIX LPARs
-    - Configure LVM (make sure that the LVM mirror pairs comes from different Storage Pools) and PowerHA on the two AIX nodes.
-
-4. Summary:
-
-We have now two AIX LPARs created on two different Power servers, with Shared storage that can be configured with LVM mirroring.
-
-## Deploying AIX High Availability with Enhanced edition PowerHA with GLVM (sync mode)
+## Deploying high availability with PowerHA SystemMirror Enterprise Edition and GLVM
 {: #deploy-ha-enhanced}
 
-The following steps will help you deploy an AIX PowerHA cluster with GLVM, syncing data across two Availability Zones. The guide only describes the configuration in IBM Cloud, it does not detail PowerHA configuration on AIX.
+Use the following steps to deploy an AIX PowerHA cluster that synchronizes data across two zones with GLVM in synchronous mode. These steps cover the {{site.data.keyword.cloud_notm}} configuration only, not the PowerHA configuration on AIX.
 
-1. Create two PowerVS workspaces, each placed in one Availability Zone. Make sure that the workspaces are PER enabled.
+1. Create two PER-enabled {{site.data.keyword.powerSys_notm}} workspaces, one in each zone.
 
-2. Create a Local Transit Gateway and add the two PowerVS workspaces to it.
+2. Create a local {{site.data.keyword.tg_short}}, and add both workspaces to it.
 
-3. Create two AIX LPARs in each PowerVS workspace and install PowerHA Enhanced Edition on them with GLVM filesets.
+3. Create an AIX instance in each workspace, and install PowerHA SystemMirror Enterprise Edition with the GLVM file sets.
 
-To be able to install GLVM with PowerHA Enhanced Edition install the following fileset:
-glvm.rpv.server 5.4.1.0  - This can be found on each newly installed (using IBM Cloud image) AIX OS in directory: /usr/sys/inst.images/installp/ppc
+    To install GLVM, install the `glvm.rpv.server` file set. AIX instances that are created from an {{site.data.keyword.cloud_notm}} stock image include it in the `/usr/sys/inst.images/installp/ppc` directory.
 
-4. Create a multi-site cluster (Linked cluster) with PowerHA software and configure GLVM.
+4. Create a linked cluster (multi-site cluster) with PowerHA, and configure GLVM.
 
-Note that the two nodes will have different IP subnets and different service IP addresses. This is because we need to connect the two with Transit Gateway and we cannot use the same IP subnets on the TGW.
+    The two nodes have different subnets and different service IP addresses, because the same subnet can't be connected twice to a {{site.data.keyword.tg_short}}.
+    {: note}
 
-## Deploying AIX Disaster Recovery configuration with GRS and manual configuration.
+## Deploying disaster recovery with GRS and manual configuration
 {: #deploy-dr}
 
-The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss always excepted during failover.
+Use the following steps to deploy AIX instances with replication-enabled storage volumes that synchronize data across regions. GRS replication is asynchronous, so expect some data loss after a failover.
 
-1. Select two Regions that has GRS enabled in between.
+1. Select two locations from the [supported GRS location pairs](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS).
 
-2. Create two PowerVS workspaces within those Regions.
+2. Create a {{site.data.keyword.powerSys_notm}} workspace in each location.
 
-3. Deploy two AIX LPARs (a primary and a secondary) within each Regions' PowerVS workspace. Make sure that the boot disk of the primary AIX is set to GRS enabled during instance creation. The secondary AIX does not need any storage volumes attached.
+3. Create a primary AIX instance in the primary workspace and a secondary AIX instance in the secondary workspace. The secondary instance doesn't need storage volumes.
 
-4. Create GRS Volume Replication Group (VRG) under the PowerVS workspace Storage volumes menu (there can be more than one VRG created if needed). The GRS enabled storage volumes are going to be placed into the VRG after they get attached to the AIX LPAR.
+4. Enable replication on the boot volume of the primary instance. By default, boot volumes aren't replication-enabled. Create the instance with the `ibmcloud pi instance create` command and the `--boot-volume-replication-enabled` and `--replication-sites` options, or enable replication later with the following command. The boot volume must be in a storage pool that supports replication.
 
-5. Create GRS enabled storage volumes at the primary region and attach them to the primary AIX LPAR. Make sure the GRS enabled storage volumes are attached to the AIX LPAR before attempting to add it to the VRG. After the GRS enabled storage volume is on the AIX LPAR it will show "Replication status" - Action Required.
+    ```text
+    ibmcloud pi volume action <boot_volume> --replication-enabled
+    ```
+    {: codeblock}
 
-6. Add the GRS enabled storage volumes at the primary region to the VRG created at step 4.
+5. Create a volume group for GRS in the **Storage volumes** menu of the primary workspace. You can create more than one volume group. Limit each volume group to 30 volumes or fewer, and keep all its volumes in the same storage pool.
 
-7. Wait until the VRG state becomes "Consistent copying"
+6. Create replication-enabled storage volumes in the primary workspace, and attach them to the primary AIX instance. Attach each volume before you add it to a volume group.
 
-8. The GRS secondary storage volume, called auxiliary volumes, are now created at the secondary region, however they cannot be seen under the secondary PowerVS workspace until they get "Onboarded". To "Onboard" an auxiliary storage volume the user need IBM Cloud CLI. Use [Onboard Auxiliary volumes](/docs/power-iaas?topic=power-iaas-getting-started-GRS#onboarding-an-auxiliary-volume) to make the auxiliary volumes available at the secondary site.
+7. Add the replication-enabled volumes, including the boot volume, to the volume group that you created in step 5.
 
-9. Once the Auxiliary volumes can be seen at the secondary PowerVS workspace, they can be added to the secondary AIX LPAR. Both the boot and the data disks should be attached to the secondary AIX LPAR.
+8. Wait until the volume group state is **Consistent copying**.
 
-10. Perform a failover from primary site to secondary site [GRS manual failover](/docs/power-iaas?topic=power-iaas-getting-started-GRS#failover-sec-loc)
+9. GRS creates the auxiliary volumes in the secondary location, but they don't appear in the secondary workspace until you onboard them. Use the {{site.data.keyword.cloud_notm}} CLI to [onboard the auxiliary volumes](/docs/power-iaas?topic=power-iaas-getting-started-GRS#onboarding-an-auxiliary-volume).
 
-11. Perform a fallback from secondary site to primary site [GRS manual fallback](/docs/power-iaas?topic=power-iaas-getting-started-GRS#fallback-prim-loc)
+10. After the auxiliary volumes appear in the secondary workspace, attach the boot and data volumes to the secondary AIX instance.
 
-12. To clear up GRS storage volumes see [Deleting GRS enabled Storage volume](/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol)
+11. [Fail over](/docs/power-iaas?topic=power-iaas-getting-started-GRS#failover-sec-loc) from the primary site to the secondary site.
 
-## Deploying AIX Disaster Recovery configuration with Disaster Recovery Automation
+12. [Fail back](/docs/power-iaas?topic=power-iaas-getting-started-GRS#fallback-prim-loc) from the secondary site to the primary site.
+
+13. To remove GRS volumes, see [Deleting a replication-enabled volume](/docs/power-iaas?topic=power-iaas-getting-started-GRS#delete-prime-vol).
+
+## Deploying disaster recovery with HA and DR Automation
 {: #deploy-dra}
 
-The following steps will help you deploy AIX systems with GRS enabled storage volumes, syncing data across Regions. Please note that Global Replication Services is as an asynchronous replication, therefore some data loss is always expected after a failover. We are going to use Disaster Recovery Automation to automate the failover and fallback operations. This deployment guide will only describe the configuration without ksys High Availability.
+Use the following steps to deploy AIX instances with replication-enabled storage volumes that synchronize data across regions, with HA and DR Automation for {{site.data.keyword.powerSys_notm}} to automate failover and failback. GRS replication is asynchronous, so expect some data loss after a failover.
 
-1. Create two PowerVS workspaces in two different Regions, that are GRS replication pairs.
+1. Create two {{site.data.keyword.powerSys_notm}} workspaces in two different regions that form a supported GRS location pair.
 
-2. Create a Global Transit Gateway and add the primary PowerVS workspace to it. Do not add the secondary PowerVS workspace as it will be done when we deploy the Disaster Recovery Automation from the IBM Cloud Catalog.
+2. Create the primary AIX instance with replication-enabled boot and data volumes, and add the volumes to a volume group. See steps 3 - 8 in [Deploying disaster recovery with GRS and manual configuration](#deploy-dr).
 
-3. Create a VPC in the secondary Region. The VPC will be used to place our Public Gateway Virtual Machine. The Public Gateway is going to allow the ksys orchestrator LPAR to reach IBM Cloud Services. Follow the steps to configure Public Gateway: [Enable Communication via VPC](/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch#procedure-ena-ppro-comm)
+3. Create a global {{site.data.keyword.tg_short}}, and add the primary workspace to it. Don't add the secondary workspace. The HA and DR Automation deployment adds it.
 
-4. Deploy the Disaster Recovery Automation from the IBM Cloud Catalog. Search for Power Virtual Server DR Automation "Select a location" should be set to Global, Global is the only location that allows us to select PowerVS DR Automation Pricing Plan. Do not go with the private one as that is for between on-prem and IBM Cloud. Add a name to the service and a resource group.
+4. If the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`), create a VPC and a proxy server for the orchestrator.
 
-5. Once the service is created for the DRA we will be able to see it under the IBM Cloud Account's Resource List menu. Click on the service and a setup menu will appear for the initial configuration of the DRA.
+5. In the {{site.data.keyword.cloud_notm}} catalog, search for **HA and DR Automation for {{site.data.keyword.powerSys_notm}}**. Select the pricing plan, enter a service name and a resource group, and create the service.
 
-6. Guidance to fill out the configuration menu:
+6. Open the service from the {{site.data.keyword.cloud_notm}} resource list. The setup page opens for the initial configuration.
 
-    | Question | Value |
-    | - | - |
-    | DR Orchestrator name | Can be anything
-    | DR Orchestrator password | Is the password for root user(will be used to login to the orchestrator interface from the internet) |
-    | IBM Cloud API key | The API key for the cloud user. |
-    | DR location | The location of the DR PowerVS workspace (where we want to restore our LPAR). The ksys orchestrator will be placed there as well. |
-    | Custom VPC | Use manually created proxy VSI|
-    | Proxy details | Use the Private IP address of the proxy server and the squid port, eg.: 10.83.64.5:3128 |
-    | DR Power Virtual Server workspace |The name of the secondary PVS workspace, that resides in the DR location.|
-    | Use a secret | Untick the box and select the ssh key name for ssh key. |
-    | Storage tier | Tier for the ksys orchestrator to run on. |
-    | Machine type | What type of power machine will host the ksys orchestrator |
-   {: caption="Guidance for configuration menu" caption-side="bottom"}
+7. Complete the configuration, and click **Deploy orchestrator**. For the current field descriptions, see [Deploying the orchestrator](/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch).
 
-7. Reach the ksys orchestrator via web browser to configure the DRA:
+    | Field | Value |
+    |---|---|
+    | Orchestrator HA | Select **Enable** to deploy a primary and a standby orchestrator, or **Disable** to deploy the primary orchestrator only. This pattern recommends **Enable**. |
+    | DR orchestrator name | Any name. |
+    | DR orchestrator password | The password for the orchestrator user interface. It must include an uppercase letter, a lowercase letter, and a number. |
+    | {{site.data.keyword.cloud_notm}} API key | The API key for the user who deploys the service. |
+    | Location type | Selected by default, based on the deployment model. |
+    | DR location | The location of the secondary workspace, where the instances are recovered. The orchestrator is placed there. |
+    | DR {{site.data.keyword.powerSys_notm}} workspace | The name of the secondary workspace in the DR location. |
+    | DR orchestrator networks | The subnets for the orchestrator. |
+    | Use a secret | Turn off to select the name of an SSH key, or turn on to use a key from Secrets Manager. |
+    | Standby orchestrator settings | If orchestrator HA is enabled, the standby orchestrator name, workspace, SSH key, and networks. |
+    | Enable MFA | Optional. Select to use {{site.data.keyword.IBM_notm}} Security Verify for multifactor authentication, and enter the client ID, client secret, and tenant name. |
+    | Advanced orchestrator configuration | The storage tier and machine type for the orchestrator. The default size is 0.5 processor units and 4 GB of memory, for up to 30 managed instances. For more instances, use 1 processor unit and 6 GB of memory. \n \n Proxy details, required only for Chennai or Montréal: the private IP address and port of the proxy server, for example `10.83.64.5:3128`. |
+    | Separate {{site.data.keyword.cloud_notm}} account | Turn on if the managed instances are in a different account, and enter the API key for that account. |
+    {: caption="Guidance for the configuration fields" caption-side="bottom"}
 
-    https://private_IP_of_ksys_orchestrator:3000
+8. Open the orchestrator user interface in a web browser:
 
-8. Add Sites Add the two sites to the configuration, again, they must be GRS enabled regions. ![DRA_site_configuration](images/DRA_Site_Config.svg "DRA Site Configuration"){: caption="Configure Sites with DRA" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
+    ```text
+    https://<orchestrator_private_IP>:3000
+    ```
+    {: codeblock}
 
-9. Manage VM
-- Create New Session
-- Select the Primary Logical Partition (VM) on the left side
-- Select the target PowerVS workspace on the right side
-- Name your Work Group at Work Group Name
-- Save the settings
-- This will create a WorkGroup for the LPAR. With DRA, only Work groups can be moved between sites instead of individual LPARs. ![DRA_site_configuration](images/Manage_VM.svg "Manage VM"){: caption="Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
+9. In the orchestrator user interface, add the two sites. The sites must be a supported GRS location pair.
 
-10. After checking the summary -> Submit & Deploy
+    ![The orchestrator page for adding sites, with the primary and secondary sites selected](/images/DRA_Site_Config.svg "Configure sites"){: caption="Configure sites" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
 
-11. Failover to the secondary site
-- Select the work group that contains the primary LPAR
-- Select Move Work Group at the top left ![LPAR_Failover](images/LPAR_Failover.svg "LPAR Failover"){: caption="LPAR_Failover" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
+10. Create a workgroup for each instance that you want to protect: map the primary instance to the target workspace, name the workgroup, and save. HA and DR Automation moves workgroups between sites, not individual instances. For the current procedure, see [HA and DR Automation for {{site.data.keyword.powerSys_notm}}](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started).
 
-12. Check the events logged in the ksys orchestrator web page, additionally the progression can be verified by checking the secondary site's PowerVS workspace.
+    ![The orchestrator page for managing virtual machines, with a primary instance mapped to a target workspace in a new workgroup](/images/Manage_VM.svg "Manage VM"){: caption="Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
 
-### Restore AIX Operating system using mksysb image
+11. Review the summary, and deploy the configuration.
+
+12. Run a failover rehearsal to test recovery before you need it.
+
+13. To fail over to the secondary site, select the workgroup that contains the primary instance, and move it to the secondary site.
+
+    ![The orchestrator workgroup page, with the action to move a workgroup selected](/images/LPAR_Failover.svg "Move workgroup"){: caption="Fail over a workgroup" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
+
+14. Check the events in the orchestrator user interface. You can also check the progress in the secondary workspace.
+
+## Deploying backups with Secure Automated Backup with Compass
+{: #deploy-backup}
+
+Use the following steps to protect AIX instances with Secure Automated Backup with Compass. For the full procedure, see [Backup strategies](/docs/power-iaas?topic=power-iaas-backup-strategies).
+
+1. Create an {{site.data.keyword.cloud_notm}} API key with the following permissions:
+
+    - `transit.gateway.edit` for {{site.data.keyword.tg_short}}, in the resource group
+    - `is.vpc.vpc.list` and `is.vpc.vpc.read` for VPC Infrastructure, on all resources
+    - `is.vpc.vpc.create` for VPC Infrastructure, in the resource group
+
+2. Order [Secure Automated Backup with Compass](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass){: external} from the catalog. Choose the single copy or dual copy offering. The automation deploys the backup VPC, the virtual private endpoints, and a local {{site.data.keyword.tg_short}} if one doesn't exist.
+
+3. Attach the {{site.data.keyword.powerSys_notm}} workspace that you want to protect to the {{site.data.keyword.tg_short}}.
+
+4. Download the agent installer, and install the agent on each AIX instance.
+
+5. Configure backup policies and retention in Compass Commander.
+
+## Restoring the AIX operating system from an mksysb image
 {: #restore-aix}
 
-    This part focuses only on the Operating system and does not detail application or database file restore.
+These steps cover the operating system only, not application or database file restores.
+{: note}
 
-In IBM Cloud there are several supported ways to restore an AIX Operating system.
+{{site.data.keyword.cloud_notm}} supports several ways to restore the AIX operating system.
 
-1. Save mksysb images on a NIM server created in the same PowerVS workspace as the protected LPAR. A NIM server works the same way as it would at on-prem locations. The NIM server can also be protected with NIM-HA utility, a secondary NIM server can be placed into another Availability Zone or Region.
+1. Save `mksysb` images on a NIM server in the same workspace as the protected instance. A NIM server works the same way as on premises. To protect the NIM server, use the NIM high availability utility and place a secondary NIM server in another zone or region.
 
-2. Save mksysb images in Cloud Object Storage (COS), download them to a freshly installed AIX with S3, and restore mksysb with alt_disk_install utilities. This option does not require a NIM server, however it is always recommended to have at least one NIM server in an AIX environment.
-    - Install and configure aws-cli to be installed on the AIX system:
-        - Install on AIX: [AWS CLI how to](/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#migration-icos)
-        - Configure on AIX: [AWS configure](/docs/cloud-object-storage?topic=cloud-object-storage-aws-cli#aws-cli-config)
+2. Save `mksysb` images in {{site.data.keyword.cos_full_notm}}, download them to a newly installed AIX instance, and restore them with the `alt_disk_mksysb` command. This option doesn't need a NIM server, but keep at least one NIM server in the AIX environment.
 
-    - Download the mksysb image from the configured COS bucket with AWS CLI
+    1. Install and configure the AWS CLI on the AIX instance:
 
-    ```text
-    $ aws s3 cp s3://bucketname/mksysbimage /tmp/mksysb --endpoint-url https://s3.private.eu-de.cloud-object-storage.appdomain.cloud
-    ```
-    {: codeblock}
+        - [Install the AWS CLI on AIX](/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#migration-icos)
+        - [Configure the AWS CLI](/docs/cloud-object-storage?topic=cloud-object-storage-aws-cli#aws-cli-config)
 
-    - restore mksysb to an empty disk (same size as the rootvg disk where the mksysb was generated)
+    2. Download the `mksysb` image from the bucket. Use the direct endpoint from a PER workspace.
 
-    ```text
-    $ alt_disk_mksysb -m /tmp/mksysb/mksysbfile -d hdiskX -k
-    ```
-    {: codeblock}
+        ```text
+        aws s3 cp s3://bucketname/mksysbimage /tmp/mksysbimage --endpoint-url https://s3.direct.eu-de.cloud-object-storage.appdomain.cloud
+        ```
+        {: codeblock}
 
-    - The alt_disk_mksysb automatically sets the bootlist, restart the LPAR to boot from the restored disk volume.
+        Replace `eu-de` with the region of your bucket.
 
-    ```text
-    $ shutdown -Fr
-    ```
-    {: codeblock}
+    3. Restore the `mksysb` image to an empty disk that is the same size as the original `rootvg` disk.
 
+        ```text
+        alt_disk_mksysb -m /tmp/mksysbimage -d hdiskX -k
+        ```
+        {: codeblock}
 
-3. Save mksysb images into Cloud Object Storage (COS) and restore the system by creating PowerVS workspace images using the Cloud GUI.
-- The mksysb image cannot be directly used to import an image in the workspace from COS. The mksysb must be turned into an ova image first. The acceptable mksysb extensions: .ova, .ova.gz, .tar, .tar.gz, .tgz, .ova.tgz
-- The mksysb can be turned into an ova file with "create_ova" command. See the following as an example to restore mksysb from COS by turning it into an ova image:
-    - Create an mksysb on AIX (exclude not needed files with /etc/exclude.rootvg)
+    4. The `alt_disk_mksysb` command sets the boot list. Restart the instance to boot from the restored disk.
 
-    ```text
-    $ mksysb -e -i -X /install/mksysb/saixmk
-    ```
-    {: codeblock}
+        ```text
+        shutdown -Fr
+        ```
+        {: codeblock}
 
-    - Create an ova image with create_ova command, this requires an empty disk (same size as the rootvg disk) as it restores the AIX to turn the mksysb into an ova file.
+3. Save `mksysb` images in {{site.data.keyword.cos_full_notm}}, and restore the system by importing a boot image into the workspace. You can't import an `mksysb` image directly. Convert it to an OVA image first. Supported file extensions are `.ova`, `.ova.gz`, `.tar`, `.tar.gz`, `.tgz`, and `.ova.tgz`.
 
-    ```text
-    $ nohup create_ova -o /install/ova -d hdisk0 -i /install/mksysb/saixmk -t aix &
-    ```
-    {: codeblock}
+    1. Create an `mksysb` image on AIX. To exclude files that you don't need, list them in `/etc/exclude.rootvg`.
 
-    - Create a COS and a COS bucket under the IBM Cloud account.
+        ```text
+        mksysb -e -i -X /install/mksysb/saixmk
+        ```
+        {: codeblock}
 
-    - Create service credentials for the COS with HMAC key enabled (this will be needed to create a boot image) Make sure that you set Manager as a role or equal in IAM for Cloud Object Storage resource.Note down the HMAC access key and secret access key.
-    - Transfer the ova image into the cloud bucket
-    - create a boot image from the ova file from COS using Import Image under the PowerVS workspace Boot Images section.
-    - Attach the created boot image volume to a freshly created (or already existing) AIX.
-    - Run cfgmgr command on AIX to configure the new boot volume.
-    - Set the bootlist to point to the new disk.
-    - Restart the LPAR to make it boot from the restored ova image
+    2. Create an OVA image with the `create_ova` command. The command needs an empty disk that is the same size as the `rootvg` disk, because it restores AIX to create the OVA file. In the following example, `hdiskX` is the empty disk.
 
-    ```text
-    $ shutdown -Fr
-    ```
-    {: codeblock}
+        ```text
+        nohup create_ova -o /install/ova -d hdiskX -i /install/mksysb/saixmk -t aix &
+        ```
+        {: codeblock}
 
-## Restore AIX LPAR with Instance Snapshots
+    3. Create a {{site.data.keyword.cos_full_notm}} instance and a bucket.
+    4. Create service credentials for the instance with HMAC keys enabled. You need them to create a boot image. Assign the Manager role, or an equivalent role, for {{site.data.keyword.cos_full_notm}} in IAM. Note the HMAC access key and secret access key.
+    5. Upload the OVA image to the bucket.
+    6. In the **Boot images** section of the workspace, use **Import image** to create a boot image from the OVA file.
+    7. Attach the boot image volume to a new or existing AIX instance.
+    8. Run the `cfgmgr` command on AIX to configure the new boot volume.
+    9. Set the boot list to the new disk.
+    10. Restart the instance to boot from the restored image.
+
+        ```text
+        shutdown -Fr
+        ```
+        {: codeblock}
+
+## Restoring an AIX instance from an instance snapshot
 {: #restore-snapshots}
 
-    Instance snapshots save the state of a set of volumes attached to a virtual server instance at a specific time. When an instance snapshot is restored, data is reverted to the time the instance snapshot was taken.
+An instance snapshot saves the state of a set of volumes that are attached to an instance at a specific time. When you restore it, the data reverts to that time. Snapshots stay in the same storage pool as the source volumes, so use them in addition to backups. For more information, see [Snapshots and cloning](/docs/power-iaas?topic=power-iaas-snapshots-cloning).
 
-1. In the PowerVS workspace select Instance Snapshots under the Storage section.
+1. In the workspace, select **Instance snapshots** in the **Storage** section.
 
-2. Create Instance Snapshot, name the snapshot and select the LPAR. Mark all the disks of the selected LPAR if there is a need to restore AIX with all its data volumes. If only the AIX Operating system needs to be captured and restored, select only the boot storage volume.
+2. Create an instance snapshot. Enter a name and select the instance. To restore AIX with all its data, select all the volumes of the instance. To capture and restore only the operating system, select only the boot volume. Quiesce the applications first, or stop the instance if you aren't sure.
 
-3. After "Create" the Instance snapshot will be ready to be used for restore operations. To restore the instance, click on the instance snapshot name, then select Actions and Restore. Make sure to stop the LPAR before the restore operation. The restore operation will completely rewrite all the storage volumes of the LPAR with the captured images.
+3. To restore, stop the instance. Then click the snapshot name, and select **Actions** > **Restore**. The restore overwrites all the selected volumes of the instance with the snapshot data.
 
-4. After the restore, start the LPAR.
+4. After the restore completes, start the instance.

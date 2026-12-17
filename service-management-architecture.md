@@ -2,11 +2,11 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, monitoring, logging
 
 ---
 
@@ -15,12 +15,11 @@ keywords: aix, powervs, resiliency
 # Architecture decisions for service management
 {: #service}
 
-The following sections summarize the architecture decisions for service management for the web app multi-zone resiliency pattern.
-
+The following table summarizes the service management architecture decisions for the {{site.data.keyword.powerSys_notm}} resiliency on AIX pattern.
 
 | Architecture decision | Requirement | Alternatives | Decision | Rationale |
-| - | - | - | - | - |
-| Operational Monitoring of Cloud infrastructure and services | Monitor system health to detect issues that might impact the availability of the system and determine the need to failover to an alternative site. | {{site.data.keyword.monitoringlong_notm}}  BYO Tool | {{site.data.keyword.monitoringlong_notm}} | * {{site.data.keyword.monitoringlong_notm}} provides visibility, alerting, and troubleshooting for PowerVS workspaces. \n * {{site.data.keyword.monitoringlong_notm}} collects and monitors operational metrics for cloud infrastructure as well as the cloud platform and services and provides a single view for all metrics \n * Monitoring of PowerVC metrics with {{site.data.keyword.monitoringlong_notm}} dashboards that are operated by Sysdig in partnership with {{site.data.keyword.IBM_notm}} \n * Cloud Native tools such as NMON can also be used. |
-| Logging of Cloud infrastructure and services | Log Monitoring of Cloud infrastructure and services | [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) \n BYO Tool | [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) | * Recommended tool for infra Logging for any non-VMWare workloads. \n Ingestion and integration with other tools for diagnosis and alerts \n * Ingestion and integration with other tools for diagnosis and alerts \n * {{site.data.keyword.logs_full_notm}} collects operational logs from applications, platform resources, and infrastructure and provides interfaces to view and analyze all logs. |
-| Alerting | Provide a mechanism to identify and send notifications about operational issues that are found across application and infrastructure | {{site.data.keyword.monitoringlong_notm}} + {{site.data.keyword.cloud_notm}} Logging + Event Notifications \n BYO Tool | {{site.data.keyword.monitoringlong_notm}} + {{site.data.keyword.cloud_notm}} Logging + Event Notifications | * {{site.data.keyword.monitoringlong_notm}} and {{site.data.keyword.cloud_notm}} Logging support the configuration of alerts to detect operational issues and send notifications to targeted channels. \n * Event Notifications are used to route the alert events to service destinations to automate response actions. \n * Full stack observability for application and infrastructure when combined with Pager Duty + ServiceNow (SNOW) + Customer SIEM |
+|---|---|---|---|---|
+| Operational monitoring of cloud infrastructure and services | Monitor system health to detect issues that might affect availability and to decide whether to fail over to the other site. | {{site.data.keyword.monitoringlong_notm}} \n \n Bring your own tool | {{site.data.keyword.monitoringlong_notm}} | * {{site.data.keyword.monitoringlong_notm}} provides visibility, alerting, and troubleshooting for {{site.data.keyword.powerSys_notm}} workspaces. \n * It collects platform metrics for {{site.data.keyword.powerSys_notm}} resources and other cloud services in one view. Use one instance in the same region as the workspace. \n * The monitoring agent supports Linux only. Use AIX tools such as `nmon`, or a third-party tool, for AIX operating system metrics. |
+| Logging of cloud infrastructure and services | Collect and monitor logs from cloud infrastructure and services. | [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) \n \n Bring your own tool | [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) | * {{site.data.keyword.logs_full_notm}} collects operational logs from applications, platform resources, and infrastructure, and provides interfaces to view and analyze them. \n * It ingests and integrates with other tools for diagnosis and alerts. \n * Activity Tracker Event Routing sends audit events to {{site.data.keyword.logs_full_notm}}. |
+| Alerting | Identify operational issues across the application and infrastructure, and send notifications. | {{site.data.keyword.monitoringlong_notm}}, {{site.data.keyword.logs_full_notm}}, and {{site.data.keyword.en_full_notm}} \n \n Bring your own tool | {{site.data.keyword.monitoringlong_notm}}, {{site.data.keyword.logs_full_notm}}, and {{site.data.keyword.en_full_notm}} | * {{site.data.keyword.monitoringlong_notm}} and {{site.data.keyword.logs_full_notm}} support alerts that detect operational issues and send notifications to target channels. \n * {{site.data.keyword.en_full_notm}} routes alert events to destinations that automate the response. \n * Combine with PagerDuty, ServiceNow, and the client's SIEM for full-stack observability of the application and infrastructure. |
 {: caption="Service management architecture decisions" caption-side="bottom"}

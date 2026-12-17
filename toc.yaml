@@ -5,8 +5,8 @@ toc:
     content-type: deployment
     href: /docs/pattern-pvs-aix-resiliency
     path: pattern-pvs-aix-resiliency
-    description: Power Virtual Server Resiliency on AIX Architecture Pattern
-    label: Power Virtual Server Resiliency on AIX
+    description: Power Virtual Server resiliency on AIX architecture pattern
+    label: Power Virtual Server resiliency on AIX
   entries:
   - navgroup:
       id: overview

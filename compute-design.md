@@ -2,11 +2,11 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, compute
 
 ---
 
@@ -15,64 +15,62 @@ keywords: aix, powervs, resiliency
 # Compute design
 {: #compute-design}
 
-{{site.data.keyword.powerSysFull}} provides infrastructure by using Logical Partitions (LPARS). An LPAR (Logical Partition) subdivides a computer’s resources, including memory, processors, fiber channel cards and ethernet cards into smaller logical units. These LPARs are available with various Entitled CPU, virtual CPU and RAM combinations, allowing users to define configurations that align with their specific use case requirements.
+{{site.data.keyword.powerSysFull}} provides compute as virtual server instances. Each instance is a logical partition (LPAR) that subdivides the resources of an IBM Power server, including processors, memory, and network adapters, into smaller logical units. Instances are available with a range of entitled processor, virtual processor, and memory combinations, so you can match each configuration to its workload.
 
-The requirements for the resiliency for {{site.data.keyword.powerSysFull}} AIX workloads pattern focus on the following:
+The requirements for the resiliency for {{site.data.keyword.powerSys_notm}} AIX workloads pattern focus on the following areas:
 
--  The compute aspects required for the backup components.
--  The compute aspects required for the disaster recovery workloads.
--  The compute aspects required to support high availability activities.
+- Compute for the backup components
+- Compute for the disaster recovery workloads
+- Compute for high availability
 
 ## Compute considerations for backups
 {: #design-considerations-backups}
 
-Review the following backup method for a Secure Automated Backup with Compass:
+Secure Automated Backup with Compass is a fully managed backup service for AIX workloads. You order and configure it from the [Secure Automated Backup with Compass](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass){: external} catalog tile. The backup compute is provided as a service. It connects to your {{site.data.keyword.powerSys_notm}} workloads through a backup VPC and a {{site.data.keyword.tg_short}} in your {{site.data.keyword.cloud_notm}} account.
 
-This service is a fully managed backup as a service solution for any AIX workloads. It is ordered and configured by using the [Cobalt Iron - Secure Automated Backup with Compass](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass){: external}. Compute is deployed as a service and connected to the {{site.data.keyword.powerSysFull}} workloads through a Backup as a Service VPC and a transit gateway in the client {{site.data.keyword.Bluemix_notm}} account.
+Compass backup servers are preconfigured in {{site.data.keyword.cloud_notm}} data centers. If you choose the dual copy offering, backups are also replicated to a second region. When you provision the service from the catalog, an automated process deploys a VPC and virtual private endpoints that provide a private connection to the Compass backup servers.
 
-Compass backup servers are preconfigured in data centers and are also replicated across to the other regions (if dual copy offering was chosen). When a customer provisions the backup offering through IBM Cloud catalog, an automated process deploys the necessary components, including Virtual Private Cloud (VPC) and Virtual Private Endpoints (VPE), to establish a secure private network connection to the Compass backup servers.
-
-It is advisable to avoid allocating any additional resources to the backup VPC, as this VPC is exclusively dedicated to the compass solution.
+Don't add resources to the backup VPC. It's dedicated to the Compass service.
 {: tip}
 
 ## Compute considerations for high availability
 {: #design-considerations-ha}
 
-{{site.data.keyword.IBM_notm}} PowerHA SystemMirror, formerly known as {{site.data.keyword.IBM_notm}} PowerHA and HACMP, is an {{site.data.keyword.IBM_notm}} solution for high-availability clusters on AIX and Linux platforms. It ensures quick recovery of mission-critical applications from hardware and software failures with advanced failure detection, failover, and recovery capabilities.
+{{site.data.keyword.IBM_notm}} PowerHA SystemMirror, formerly known as HACMP, is a high availability clustering solution for AIX. It recovers critical applications from hardware and software failures with failure detection, failover, and recovery capabilities.
 
-The {{site.data.keyword.powerSys_notm}} Resiliency on AIX Pattern involves several compute considerations that must be addressed for high availability. These considerations are essential for ensuring a robust and reliable system.
+Consider the following compute requirements for high availability:
 
-- {{site.data.keyword.IBM_notm}} PowerHA SystemMirror Standard Edition allows the failover of 2 LPARs sharing the same storage volumes.
+- {{site.data.keyword.IBM_notm}} PowerHA SystemMirror Standard Edition fails over between two instances that share the same storage volumes.
 
-- In the event of a failure of one LPAR, the second LPAR automatically assumes the primary role and takes over the workload.
+- If one instance fails, the second instance takes over the primary role and the workload.
 
-- The setup ensures that AIX LPARs in the same data center have enough resources to fail over to each other and remain available if one fails.
+- Size both instances so that either one can run the full workload after a failover.
+
+- Place the two instances on different hosts by using a server placement group with the **Different server** colocation policy.
 
 ## Compute considerations for disaster recovery
 {: #design-considerations-dr}
 
-{{site.data.keyword.IBM_notm}} Global Replication Service (GRS) is a powerful solution that provides asynchronous data replication for {{site.data.keyword.IBM_notm}} iseries, AIX, and Linux workloads. GRS ensures data resilience by replicating storage volumes from one {{site.data.keyword.IBM_notm}} data center to a geographically distant {{site.data.keyword.IBM_notm}} data center. It supports failover and failback mechanisms, allowing workload transitions between primary and secondary sites.
+{{site.data.keyword.IBM_notm}} Global Replication Services (GRS) provides asynchronous replication for {{site.data.keyword.IBM_notm}} i, AIX, and Linux workloads. GRS replicates storage volumes from one {{site.data.keyword.IBM_notm}} data center to another, and supports failover and failback between the primary and secondary sites.
 
-These are key considerations for a successful disaster recovery setup of PowerVS workloads in the {{site.data.keyword.powerSys_notm}} Resiliency Pattern.
+Consider the following compute requirements for disaster recovery:
 
-- For this pattern, the chosen method involves deploying a secondary site using Global Replication Service (GRS) with Disaster Recovery Automation (DRA) as the replication mechanism.
+- This pattern uses GRS with HA and DR Automation for {{site.data.keyword.powerSys_notm}} as the replication and recovery method.
 
-- The requirements for the ksys orchestrator LPARS, which organize the failover and fallback of protected LPArs, are at least one LPAR with the minimum of (0.25 ent. cpu x 4GB Memory and 20GB boot disk) resources per region. The control LPAR is responsible for managing GRS operations. The ksys orchestrator LPAR ensures consistency, failover, and failback mechanisms during disaster recovery scenarios.
+- HA and DR Automation deploys an orchestrator (ksys) virtual server instance that coordinates failover and failback of the protected instances. The default orchestrator size is 0.5 processor units and 4 GB of memory, which supports up to 30 managed instances. For more than 30 managed instances, use 1 processor unit and 6 GB of memory. If you enable orchestrator high availability, a standby orchestrator is also deployed. For more information, see [Deploying the orchestrator](/docs/dr-automation-powervs?topic=dr-automation-powervs-idep-the-orch).
 
-- LPARS for Disaster Recovery Workloads at the secondary data center.
+- Provision enough instances in the recovery location to run replicas of the critical workloads.
 
-- Ensure sufficient LPAR provisioning in the recovery location to support replicas of critical workloads in the event of a disaster.
+- Check that the machine types at the recovery location can run the replicated instances. Locations offer different Power9, Power10, and Power11 machine types. Set the processor compatibility mode of each instance so that it can run on the machine type at both sites.
 
-- Consider workload optimizations for secondary site LPARS such as shared processor pools.
+- To reduce cost at the recovery site, consider a shared processor pool.
 
-- The shared processor pool (SPP) allocates processor capacity among multiple LPARs. Unlike shared instances, SPP reserves cores for guaranteed availability, especially in high availability and disaster recovery scenarios.
+A shared processor pool (SPP) reserves processor cores on a host and shares them among the instances in the pool. Benefits include better management of processor resources and control of licensing costs by limiting the number of processors that an uncapped instance can use. You can deploy the disaster recovery instances with small entitlements and let them use the reserved cores in the pool during a failover.
 
-- A minimum number of shared processor LPARs can be deployed upfront to support replication workloads, allowing their capacity to be scaled up or down as needed.
+When you design a shared processor pool, consider the following points:
 
-- The shared processor pool allows the provisioning of the disaster recovery environment at the lowest possible compute configuration. At the time of the disaster recovery event, the LPARs are rehydrated from the reserved compute capacity.
+- A pool reserves processor cores only. Reserved cores must be a whole number.
+- You can add up to 63 pools to a host, in addition to the default pool.
+- Pool names must be 2 - 12 characters.
 
-- Optimize the shared processor pool costs by paying for compute capacity when needed.
-
-The shared processor pool (SPP) reserves only compute capacity, not the memory. For more information, see [The shared processor pool](/docs/power-iaas?topic=power-iaas-manage-SPP).
-
-For more information on the Global Replication Service, see [GRS](/docs/power-iaas?topic=power-iaas-getting-started-GRS)
+For more information, see [Managing a shared processor pool](/docs/power-iaas?topic=power-iaas-manage-SPP) and [Global Replication Services](/docs/power-iaas?topic=power-iaas-getting-started-GRS).

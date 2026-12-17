@@ -2,11 +2,11 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, storage
 
 ---
 
@@ -16,9 +16,9 @@ keywords: aix, powervs, resiliency
 {: #storage-decisions}
 
 | Architecture decision | Requirement | Alternatives | Decision | Rationale |
-|------|------|------|-------|-----|
-| Primary Storage for local HA workloads | Provide highly available storage for local high availability. | Flash Storage from IBM FS9000 series devices Tier 1 - 10 IOPS | Matches production workload storage tier | LPARS share local storage |
-| Primary Storage for secondary site workloads | Provide highly available storage for disaster recovery workloads by using Global Replication Services  | Match production storage tiers | Match production storage Tiers | Global Replication Services (GRS) does not support mixed Tiers for the same environment. Storage needs to match like for like – Tier 1 to Tier 1, Tier 3 to Tier 3 |
-| Backup Storage | Provide highly available storage for backups | Local Storage Cloud Object Storage Managed Service | Local storage + Cloud Object Storage Storage is deployed as part of the managed backup solution. | Local + Cloud Object Storage storage for mksysb images \n \n Storage is deployed as part of the managed backup solution. \n \n Secure Automated Backup with Compass is a fully managed backup solution for AIX and Linux workloads. \n \n Backup servers are preconfigured in datacenters and replicated to another region. \n \n 2 copies of data, one in each MZR, service is set up in pairs; validate Secure Automated Backup with Compass datacenter pairings match your workload locations. \n \n For sizing and configuration contact Cobalt Iron [support](https://www.cobaltiron.com/){: external} https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass\#about{: external} |
-| Long Term/Backup Storage | Provide storage for long-term retention | |Managed backup storage solution| Storage is deployed as part of the managed backup solution. |
+|---|---|---|---|---|
+| Primary storage for local high availability workloads | Provide highly available storage for local high availability. | Tier 0 (25 IOPS per GB) \n \n Tier 1 (10 IOPS per GB) \n \n Tier 3 (3 IOPS per GB) \n \n Fixed IOPS (5,000 IOPS) | Match the production workload storage tier | The clustered instances share the volumes. Use LVM mirroring across storage pools to remove the shared volumes as a single point of failure. |
+| Primary storage for secondary site workloads | Provide storage for disaster recovery workloads by using Global Replication Services (GRS). | Match production storage tiers \n \n Use a different tier at the secondary site | Match production storage tiers | All volumes in a volume group must be in the same storage pool. Matching tiers keeps recovery performance the same as production. GRS charges are based on the tier of the primary volume. |
+| Backup storage | Provide highly available storage for backups. | Local storage \n \n {{site.data.keyword.cos_full_notm}} \n \n Managed backup service | Local storage and {{site.data.keyword.cos_full_notm}} for `mksysb` images, and storage that the managed backup service provides | Secure Automated Backup with Compass is a fully managed backup service for AIX and Linux workloads. \n \n Compass offers a single copy option in one data center and a dual copy option that replicates to a second region. Check that the data center pairs match your workload locations. \n \n For sizing and configuration, contact [Cobalt Iron](https://cloud.ibm.com/catalog/services/secure-automated-backup-with-compass){: external}. |
+| Long-term backup storage | Provide storage for long-term retention. | | Managed backup storage | Storage is deployed as part of the managed backup service. |
 {: caption="Storage architecture decisions" caption-side="bottom"}

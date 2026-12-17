@@ -2,11 +2,11 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords: aix, powervs, resiliency
+keywords: aix, power virtual server, powervs, resiliency, security
 
 ---
 
@@ -15,25 +15,27 @@ keywords: aix, powervs, resiliency
 # Security design
 {: #security-design}
 
-The following are requirements for the security aspect for the Power Virtual server Resiliency on AIX pattern:
+The security aspect of the {{site.data.keyword.powerSys_notm}} resiliency on AIX pattern has the following requirements:
 
-- Ensure data encryption at rest and in transit for the storage layer.
+- Encrypt data at rest and in transit for the storage layer.
 
 - Protect the boundaries of the application against denial-of-service and application-layer attacks.
 
 ## Security design considerations
 {: #security-design-aix}
 
-Security should be applied at all layers of the solution for defense in depth depending on requirements, for example at the network edge, VPCs, and at every compute instance as well as at the application and database layers. In addition, data should be protected both in transit and at rest according to data classification and controls should be in place to eliminate the need for direct access to the environment, and when direct access is needed, all access should be logged and monitored.
+Apply security at every layer of the solution for defense in depth: at the network edge, in the VPCs, on every compute instance, and in the application and database layers. Protect data in transit and at rest according to its classification. Put controls in place that remove the need for direct access to the environment, and log and monitor all direct access when it's needed.
 
-It is a best practice to isolate, secure, manage, and monitor all ingress and egress traffic to the environment and to centralize these functions in a hub and spoke model through an Edge VPC. As a result, it's recommended that security and isolation are established by using a combination of Security Groups (SG), Network Access Control Lists (NACL) and routing/firewall rules defined in the Edge VPC. This is in addition to the cloud account-level protection provided in {{site.data.keyword.cloud_notm}} Identity Services.
+Isolate, secure, manage, and monitor all ingress and egress traffic, and centralize these functions in a hub-and-spoke model through an edge VPC. Establish security and isolation with a combination of security groups, network access control lists (ACLs), and routing and firewall rules in the edge VPC. In PER-enabled workspaces, use network security groups to apply inbound rules to individual {{site.data.keyword.powerSys_notm}} instances. These controls add to the account-level protection that {{site.data.keyword.cloud_notm}} Identity and Access Management (IAM) provides.
 
-Consider the following:
+Consider the following points:
 
-- Implementation of firewalls in the Transit/Edge can secure and route traffic to the {{site.data.keyword.cloud_notm}} environment as well as from the Customer network.
+- Firewalls in the edge VPC can secure and route traffic between the client network and the {{site.data.keyword.cloud_notm}} environment.
 
-- Enable logging to facilitate the firewall activity analysis if needed to meet client security IPS/IDS requirements.
+- Enable firewall logging if the client's intrusion detection and prevention requirements call for it.
 
-- All traffic, both public and private, should route through the Edge/Transit VPC for routing, isolation, and logging.
+- Route all public and private traffic through the edge VPC for routing, isolation, and logging.
 
-- To restrict, log and monitor administrative access to the environment, a bastion host is recommended in the Edge VPC for all administrative access. In addition, all bastion access and activity should be logged and monitored through Privileged Access Management (PAM) services.
+- Use a bastion host in the edge VPC for all administrative access. Log and monitor all bastion access and activity through privileged access management (PAM) services.
+
+- Use trusted profiles and the {{site.data.keyword.powerSys_notm}} metadata service to give instances access to {{site.data.keyword.cloud_notm}} services without storing API keys on the instance.

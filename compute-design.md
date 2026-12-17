@@ -61,9 +61,15 @@ Consider the following compute requirements for disaster recovery:
 
 - Provision enough instances in the recovery location to run replicas of the critical workloads.
 
-- Check that the machine types at the recovery location can run the replicated instances. Locations offer different Power9, Power10, and Power11 machine types. Set the processor compatibility mode of each instance so that it can run on the machine type at both sites.
+- Check that the hardware at the recovery location can run the replicated instances. Locations offer different Power10 and Power11 systems.
 
-- To reduce cost at the recovery site, consider a shared processor pool.
+- Don't plan new recovery capacity on Power9. Power9 servers (E980 and S922) reach end of life on December 31, 2027, and new deployments on Power9 are restricted.
+
+- For Power11, you select the hardware generation instead of a machine type, and {{site.data.keyword.powerSys_notm}} places the instance on suitable hardware.
+
+- Set the processor compatibility mode of each instance so that it can run on the hardware at both sites.
+
+- To reduce cost at the recovery site, consider a shared processor pool. Also consider VM Flex capacity in HA and DR Automation, which provisions recovery instances with minimal resources and scales them during failover and failover rehearsal.
 
 A shared processor pool (SPP) reserves processor cores on a host and shares them among the instances in the pool. Benefits include better management of processor resources and control of licensing costs by limiting the number of processors that an uncapped instance can use. You can deploy the disaster recovery instances with small entitlements and let them use the reserved cores in the pool during a failover.
 

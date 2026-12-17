@@ -70,7 +70,7 @@ Complete the [HA and DR Automation prerequisites](/docs/dr-automation-powervs?to
 - Two {{site.data.keyword.powerSys_notm}} workspaces from a supported GRS location pair.
 - A global {{site.data.keyword.tg_short}} that connects the two regions.
 - An API key for the {{site.data.keyword.cloud_notm}} user who deploys HA and DR Automation.
-- A proxy server only if the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`). Place the proxy on a virtual server instance in a VPC that is attached to the {{site.data.keyword.tg_short}}.
+- A proxy server only if the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`), or if a workspace isn't PER-enabled. Non-PER workspaces also need extra network configuration. See [PER and non-PER workspace networking](/docs/dr-automation-powervs?topic=dr-automation-powervs-supp-power-edge). Place the proxy on a virtual server instance in a VPC that is attached to the {{site.data.keyword.tg_short}}.
 
 ## Deploying high availability with PowerHA SystemMirror Standard Edition in one zone
 {: #deployment-steps}
@@ -160,7 +160,7 @@ Use the following steps to deploy AIX instances with replication-enabled storage
 
 3. Create a global {{site.data.keyword.tg_short}}, and add the primary workspace to it. Don't add the secondary workspace. The HA and DR Automation deployment adds it.
 
-4. If the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`), create a VPC and a proxy server for the orchestrator.
+4. If the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`), or if a workspace isn't PER-enabled, create a VPC and a proxy server for the orchestrator. See [PER and non-PER workspace networking](/docs/dr-automation-powervs?topic=dr-automation-powervs-supp-power-edge).
 
 5. In the {{site.data.keyword.cloud_notm}} catalog, search for **HA and DR Automation for {{site.data.keyword.powerSys_notm}}**. Select the pricing plan, enter a service name and a resource group, and create the service.
 
@@ -181,7 +181,7 @@ Use the following steps to deploy AIX instances with replication-enabled storage
     | Use a secret | Turn off to select the name of an SSH key, or turn on to use a key from Secrets Manager. |
     | Standby orchestrator settings | If orchestrator HA is enabled, the standby orchestrator name, workspace, SSH key, and networks. |
     | Enable MFA | Optional. Select to use {{site.data.keyword.IBM_notm}} Security Verify for multifactor authentication, and enter the client ID, client secret, and tenant name. |
-    | Advanced orchestrator configuration | The storage tier and machine type for the orchestrator. The default size is 0.5 processor units and 4 GB of memory, for up to 30 managed instances. For more instances, use 1 processor unit and 6 GB of memory. \n \n Proxy details, required only for Chennai or Montréal: the private IP address and port of the proxy server, for example `10.83.64.5:3128`. |
+    | Advanced orchestrator configuration | The storage tier and machine type for the orchestrator. The default size is 0.5 processor units and 4 GB of memory, for up to 30 managed instances. For more instances, use 1 processor unit and 6 GB of memory. \n \n Proxy details, required only for Chennai, Montréal, or workspaces that aren't PER-enabled: the private IP address and port of the proxy server, for example `10.83.64.5:3128`. |
     | Separate {{site.data.keyword.cloud_notm}} account | Turn on if the managed instances are in a different account, and enter the API key for that account. |
     {: caption="Guidance for the configuration fields" caption-side="bottom"}
 

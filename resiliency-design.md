@@ -85,6 +85,8 @@ Consider the following prerequisites for PowerHA on {{site.data.keyword.powerSys
 
 For more information about PowerHA, see [High availability and disaster recovery](/docs/power-iaas?topic=power-iaas-ha-dr).
 
+To reduce manual effort, consider the PowerHA AIX for PowerVS plan of HA and DR Automation for {{site.data.keyword.powerSys_notm}}. It adds up to eight existing instances as cluster nodes, installs PowerHA SystemMirror through an agent, and provides monitoring and Activity Tracker events for the cluster. {{site.data.keyword.cloud_notm}} manages the orchestration layer, while cluster configuration and application setup remain your responsibility. For more information, see [Getting started with PowerHA Automation](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started-with-powerha-automation-for-power-virtual-server).
+
 PowerHA SystemMirror 7.2.6 SP1 and later support resource optimized high availability (ROHA) functions on {{site.data.keyword.powerSys_notm}}. ROHA adjusts processor and memory resources of clustered instances automatically. This pattern doesn't cover ROHA. For more information, see [Resource Optimized High Availability in Cloud](https://www.ibm.com/docs/en/powerha-aix/7.2.x?topic=administering-resources-optimized-high-availability-in-cloud){: external}.
 
 The following figure shows a PowerHA SystemMirror Standard Edition cluster. The nodes are in the same zone and use shared storage volumes.

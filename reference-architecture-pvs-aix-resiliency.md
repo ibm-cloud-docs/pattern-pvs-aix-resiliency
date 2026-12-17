@@ -53,7 +53,7 @@ The numbers in the diagram correspond to the following components:
 10. The HA and DR Automation orchestrator (ksys) virtual server instance runs in the disaster recovery workspace. An optional standby orchestrator runs in the primary workspace.
 11. GRS replication traffic between sites travels over the {{site.data.keyword.IBM_notm}} private backbone.
 12. Orchestrator traffic between regions travels over the global {{site.data.keyword.tg_short}}.
-13. Optional: A proxy virtual server instance in the management VPC lets the orchestrator reach {{site.data.keyword.cloud_notm}} services. A proxy is required only in the Chennai (`in-che`) and Montréal (`ca-mon`) regions.
+13. Optional: A proxy virtual server instance in the management VPC lets the orchestrator reach {{site.data.keyword.cloud_notm}} services. A proxy is required only in the Chennai (`in-che`) and Montréal (`ca-mon`) regions, or for workspaces that aren't PER-enabled.
 14. Optional: A PowerHA Enterprise Edition cluster can span two zones in the same region.
 
 ## Design scope

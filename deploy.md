@@ -42,6 +42,7 @@ Review [Getting started with {{site.data.keyword.powerSys_notm}}](/docs/power-ia
 
 - An {{site.data.keyword.cloud_notm}} account with the IAM access to create {{site.data.keyword.powerSys_notm}}, VPC, and {{site.data.keyword.tg_short}} resources.
 - A cost estimate for the solution. Use the [{{site.data.keyword.cloud_notm}} cost estimator](https://cloud.ibm.com/estimator){: external}.
+- An understanding of the instance lifecycle. Review the [lifecycle of a {{site.data.keyword.powerSys_notm}} instance in an IBM data center](/docs/power-iaas?topic=power-iaas-getting-started#lifecycle-on-cloud).
 - PER-enabled workspaces in locations that support the services that you plan to use. See [{{site.data.keyword.powerSys_notm}} locations](/docs/power-iaas?topic=power-iaas-ibm-cloud-reg).
 - Connectivity from the on-premises network to the workspace subnets through {{site.data.keyword.dl_full_notm}}, or through a site-to-site or client-to-site VPN to a VPC that is attached to the same {{site.data.keyword.tg_short}}. You can't create a Cloud Connection or a VPN connection in a PER workspace.
 - An SSH key in each workspace after you create it.

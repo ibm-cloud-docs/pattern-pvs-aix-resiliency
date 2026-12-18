@@ -1,56 +1,54 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2024-06-20"
+  years: 2024, 2026
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords:
+keywords: aix, power virtual server, powervs, resiliency, monitoring, logging
 
 ---
 
 {{site.data.keyword.attribute-definition-list}}
 
-# Service Management Design
+# Service management design
 {: #service-managment-design}
 
+Service management tools are typically integrated with a central ticketing system to give one view of all operations activities. The tools depend on the client's requirements and the level of management that they want. The [service management architecture decisions](/docs/pattern-pvs-aix-resiliency?topic=pattern-pvs-aix-resiliency-service) provide general guidelines and recommendations.
 
+The service management aspect of this pattern has the following requirement:
 
-Typically, service management tools are integrated with a centralized Service Management Ticketing System to provide a single pane of glass for all operations activities. The list of tools is based on client's needs and requirements and what level of management one wants to perform. The Service Management Architecture Decision section provides a set of general guidelines and insightful recommendations.
+- Monitor the usage and performance of the backup, high availability, and disaster recovery components.
 
-The following are requirements for the service management aspect for the Resiliency for PowerVS workloads pattern:
+Operations management is key to building resilient applications. The following practices support the application availability targets:
 
--   Monitor the usage and performance of the backup, high availability, and disaster recovery components.
+- Continuously monitor the application and platform infrastructure to detect failures and degradations.
 
-Operations management is a key aspect of building resilient applications. The following supports the application availability targets.
+- Integrate automated monitoring with notification tools to automate problem resolution and respond to incidents quickly.
 
--   Continuously monitor the application and platform infrastructure to detect failures and degradations.
+Monitoring solution components, cloud services, applications, and operational logs is crucial for application availability. With operational monitoring, you can decide whether to fail over to the other site, or whether operations returned to normal after a disruption.
 
--   Integrate automated monitoring with rich notification tools to automate problem resolution and enable a timely response to incidents.
+Monitor {{site.data.keyword.cloud_notm}} activity for changes and potential threats that could affect application availability. Implement incident detection, notification, escalation, discovery, and declaration to set realistic objectives that add business value.
 
-Monitoring the health of solution components, cloud services, applications, and operational logs is crucial for maintaining enterprise application availability. Through proper operational monitoring, you can determine whether a failover to an alternate site is necessary, or if operations have normalized following a system disruption.
+Consider the following points:
 
-It’s vital to monitor {{site.data.keyword.cloud_notm}} activity for changes and potential threats that could affect application availability.
+- Use [{{site.data.keyword.monitoringlong_notm}}](/docs/monitoring?topic=monitoring-about-monitor) to monitor platform metrics for the resources in your {{site.data.keyword.powerSys_notm}} workspace. Provision the {{site.data.keyword.monitoringlong_notm}} instance in the same region as the workspace. You can configure only one instance per region for platform metrics. For more information, see [Monitoring metrics for {{site.data.keyword.powerSys_notm}}](/docs/power-iaas?topic=power-iaas-monitor-sysdig).
 
-Implement incident detection, notification, escalation, discovery, and declaration to provide realistic, achievable objectives that add business value.
+- The {{site.data.keyword.monitoringlong_notm}} agent supports Linux only. For operating system metrics on AIX, use AIX tools such as `nmon`, or a third-party monitoring tool that supports AIX.
 
--   Use [{{site.data.keyword.monitoringlong_notm}}](/docs/monitoring?topic=monitoring-about-monitor) and [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) to monitor operational metrics and logs. Operational metrics include CPU and memory usage, API response times, and so on.
+- Use [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) for application, platform, and infrastructure logs.
 
--   Monitor platform metrics from resources in your IBM® Power® Virtual Server workspace by using {{site.data.keyword.monitoringlong}} dashboards. To monitor platform metrics for a service instance, provision the {{site.data.keyword.monitoringlong}} instance in the same region where the {{site.data.keyword.cloud_notm}} service instance to be monitored is provisioned.
+- Route audit events for {{site.data.keyword.cloud_notm}} services to {{site.data.keyword.logs_full_notm}} through [Activity Tracker Event Routing](/docs/atracker?topic=atracker-getting-started).
 
--   Use [{{site.data.keyword.logs_full_notm}}](/docs/cloud-logs?topic=cloud-logs-getting-started) to monitor audit logs for the application, {{site.data.keyword.cloud_notm}} Infrastructure, and other {{site.data.keyword.cloud_notm}} services.
+- Configure {{site.data.keyword.monitoringlong_notm}} and {{site.data.keyword.logs_full_notm}} to set up alerts, send notifications, and trigger actions.
 
--   Configure {{site.data.keyword.monitoringlong_notm}} and {{site.data.keyword.logs_full_notm}} to set up alerts, send notifications, and trigger actions in response to the alerts.
+- Use [{{site.data.keyword.en_full_notm}}](/docs/event-notifications?topic=event-notifications-en-about) to route events from {{site.data.keyword.cloud_notm}} resources to destinations that trigger actions and automate the response to critical incidents. For example, send events to ServiceNow to assign owners, or to an AIOps tool that responds automatically when a file system is full.
 
--   Use [{{site.data.keyword.en_full_notm}}](/docs/event-notifications?topic=event-notifications-en-about) to route events associated with {{site.data.keyword.cloud_notm}} resources (event sources) to a destination (delivery target for a notification) to trigger actions and help automate the response to critical incidents. Define and build event notifications by linking event sources and destinations. For instance, choose event sources to identify critical events at cloud, network, security, and application levels, and integrate them with targets. Select destinations such as ServiceNow to collect all events and assign owners and AIOps tool to automate response to events like the file system is full.
+- PowerHA SystemMirror recognizes and responds to failures. It uses the Cluster Aware AIX infrastructure to monitor network interfaces, devices, and IP labels, which lets it tell a network failure from a node failure. If the network for a resource group loses connectivity, PowerHA detects the failure and acts to avoid cluster partitioning. PowerHA automatically monitors interfaces on TCP/IP networks, storage area networks, and repository disks.
 
--   The primary task of PowerHA® SystemMirror® is to recognize and respond to failures. PowerHA SystemMirror uses the Cluster Aware AIX® infrastructure to monitor the activity of its network interfaces, devices, and IP labels. Monitoring connections are necessary because they enable PowerHA SystemMirror to recognize the difference between a network failure and a node failure. If the PowerHA SystemMirror network (whose IP labels are used in a resource group) loses connectivity, it detects the cluster network failure and takes steps to avoid cluster partitioning. PowerHA SystemMirror automatically monitors interfaces on TCP/IP networks, Storage Area Networks, and Repository disks.
+- Use the event logs and metrics in HA and DR Automation to track failover, failback, and rehearsal operations.
 
--   Secure automated backup with Compass - Alerting, notifications, and ticketing features and integration with {{site.data.keyword.cloud_notm}} Monitoring, {{site.data.keyword.logs_full_notm}}, and Client tools.
+- Secure Automated Backup with Compass provides alerting, notifications, and ticketing, and integrates with {{site.data.keyword.monitoringlong_notm}}, {{site.data.keyword.logs_full_notm}}, and client tools.
 
--   Alternatively, third-party software such as Splunk and Datadog can be integrated with {{site.data.keyword.cloud_notm}} to provide security monitoring, compliance reporting, and operational intelligence.
-
-Here are some references for service management for {{site.data.keyword.powerSysFull}}.
-
-- [Monitoring metrics for {{site.data.keyword.powerSysFull}}](/docs/power-iaas?topic=power-iaas-monitor-sysdig)
+- Third-party software such as Splunk and Datadog can also be integrated with {{site.data.keyword.cloud_notm}} for security monitoring, compliance reporting, and operational intelligence.

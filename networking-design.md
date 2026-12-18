@@ -1,12 +1,12 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2024-07-09"
+  years: 2024, 2026
+lastupdated: "2026-12-17"
 
 subcollection: pattern-pvs-aix-resiliency
 
-keywords:
+keywords: aix, power virtual server, powervs, resiliency, networking
 
 ---
 
@@ -15,61 +15,76 @@ keywords:
 # Network design
 {: #network-design}
 
-Network design is a pivotal element in crafting a resilient architecture. It outlines the interconnections and communication pathways among various solution components. This process entails choosing optimal network connections for replication, while also taking into account the effects of bandwidth and distance on network latency. In this section, we delve into the essential networking considerations for enhancing resilience through effective network design.
+Network design defines how the solution components connect and communicate. For a resilient architecture, it includes choosing the network connections for replication and understanding how bandwidth and distance affect latency.
 
-This resiliency pattern uses a two-region deployment for disaster recovery. The requirements for the network aspect for the resiliency on {{site.data.keyword.powerSysShort}} workloads pattern focus on:
+This pattern uses two regions for disaster recovery. The requirements for the network aspect focus on the following areas:
 
-- Resilience for enterprise connectivity to the {{site.data.keyword.powerSysShort}} disaster recovery environment.
+- Resilient enterprise connectivity to the {{site.data.keyword.powerSys_notm}} disaster recovery environment
 - Connectivity between data centers
 
-## Network Design Considerations
-{: #network-design-consideratons}
+All {{site.data.keyword.powerSys_notm}} workspaces in this pattern are Power Edge Router (PER) enabled. You can't create a Cloud Connection, a VPN connection, or a GRE tunnel in a PER workspace. Connect on-premises networks through {{site.data.keyword.dl_full_notm}} or through a VPN to a VPC that is attached to the same {{site.data.keyword.tg_short}}. For more information, see [Getting started with the Power Edge Router](/docs/power-iaas?topic=power-iaas-per).
+{: important}
+
+## Network design considerations
+{: #network-design-considerations}
 
 ### Network latency
 {: #network-latency}
 
-Network latency refers to the amount of time it takes for data to travel from one point to another across a network. In our pattern latency effects 2 aspects. The first one is high availibiility and the second is disaster recovery. 
+Network latency is the time that data takes to travel from one point to another across a network. In this pattern, latency affects both high availability and disaster recovery.
 
-Here are some latency considerations based on our pattern:
+Consider the following points:
 
-- This Pattern is using Global Replication Services (GRS) which operates between two sites that are over 300 km apart. 
-- Greater distances typically need asynchronous replication. This is because asynchronous replication is designed to work over longer distances. 
-- Depending on the application, synchronous mirroring might be the only practical approach.
+- Global Replication Services (GRS) requires network latency of 200 ms or less between the two locations of a replication pair. Some pairs are in the same metropolitan area, so check the [supported location pairs](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS) when you plan for regional disasters.
+- Greater distances typically need asynchronous replication, which is designed for longer distances.
+- PowerHA SystemMirror Enterprise Edition with GLVM in synchronous mode adds the latency between zones to every write. Check that the application can tolerate it.
 
-### Replication Traffic
+### Replication traffic
 {: #replication-traffic}
 
-Replication traffic refers to the data transmitted between systems during the process of replicating or copying information from one location to another. 
+Replication traffic is the data that moves between systems when information is copied from one location to another.
 
-Here are some key considerations for replication traffic when implementing backup and disaster recovery:
+Consider the following points for backup and disaster recovery traffic:
 
-- Global replication traffic between {{site.data.keyword.powerSysShort}} regions traverse the {{site.data.keyword.cloud_notm}} backbone.
-- GRS control Logical Partition (LPAR) traffic traverses the GTGW.
-- Backup replication flows in the following manner: TGW -> VPE -> {{site.data.keyword.cloud_notm}} Backbone-Compass Vault System -> {{site.data.keyword.cloud_notm}} Backbone -> Secondary Compass vault system
+- GRS replication traffic between {{site.data.keyword.powerSys_notm}} regions travels over the {{site.data.keyword.cloud_notm}} private backbone.
+- HA and DR Automation orchestrator traffic between regions travels over the global {{site.data.keyword.tg_short}}.
+- Backup traffic flows from the workspace through the local {{site.data.keyword.tg_short}} to the virtual private endpoint in the backup VPC, and then to the Compass backup servers. With the dual copy offering, the backup servers replicate data to a second region over the {{site.data.keyword.cloud_notm}} backbone.
+- The effective recovery point objective (RPO) of GRS depends on network throughput. {{site.data.keyword.IBM_notm}} operations alert you when the RPO exceeds 8 hours.
+
+### Access to cloud services
+{: #cloud-service-access}
+
+PER includes a Network Address Translation (NAT) device. Instances in a PER workspace can reach the {{site.data.keyword.cloud_notm}} DNS servers, Network Time Protocol (NTP) servers, and {{site.data.keyword.cos_full_notm}} without a proxy. Use direct endpoints to reach {{site.data.keyword.cos_full_notm}} from a PER workspace.
+
+When you create a private network in a PER workspace, you can specify only one DNS server.
+{: note}
 
 ## Virtual Private Cloud (VPC)
 {: #virtual-private-cloud}
 
-Multiple VPCs are used in this pattern. Additional client requirements might require additional VPCs. This pattern includes:
+This pattern uses multiple VPCs. Client requirements might require more VPCs. The pattern includes the following VPCs:
 
-- BaaS and backup VPC: Secure Automated Backup with Compass automated deployment deploys a BaaS and backup VPC. 
+- Backup VPC: The Secure Automated Backup with Compass automation deploys this VPC.
 
-    We recommend refraining from deploying additional workloads in this VPC, as it is intended exclusively for the backup solution.
+    Don't deploy other workloads in the backup VPC. It's used only by the backup service.
     {: note}
 
-- Edge VPC: Next Generation Firewall (NGFW) is deployed in the Edge VPC. To provide isolation and centralized advanced security functions, the network design follows the hub and spoke VPC model. The Edge VPC serves as the hub for which all ingress and egress traffic flows. The Edge is a virtual network VPC that acts as a central point of connectivity to on-premises network and all other VPCs. {{site.data.keyword.powerSysShort}} workspaces are connected to the Edge also know as the Hub by a {{site.data.keyword.tg_short}}, which allows traffic routing between the VPCs and {{site.data.keyword.powerSysShort}} workspaces in the {{site.data.keyword.cloud_notm}} account.
+- Edge VPC: The next-generation firewall (NGFW) is deployed in the edge VPC. The network follows a hub-and-spoke model to provide isolation and centralized security functions. The edge VPC is the hub for all ingress and egress traffic and the central point of connectivity to the on-premises network and all other VPCs. {{site.data.keyword.powerSys_notm}} workspaces connect to the edge VPC through a {{site.data.keyword.tg_short}}, which routes traffic between the VPCs and workspaces in the {{site.data.keyword.cloud_notm}} account.
 
-### Secure automated backup with Compass
+### Secure Automated Backup with Compass
 {: #secure-automated-backup-compass}
 
-When provisioned through the {{site.data.keyword.cloud_notm}} catalog, an automation process deploys the backup solution, which includes:
+When you provision the service from the {{site.data.keyword.cloud_notm}} catalog, an automated process deploys the following components:
 
-- {{site.data.keyword.vpc_full}} (VPC) exclusive use of the backup activity (“Baas/Backup vpc”)
-- Virtual Private Endpoints (VPE) to establish a secure private network connection to the Compass backup servers.
-- A local {{site.data.keyword.tg_short}} if it does not exist. The cloud account will notify you if one does exist. 
-- The backup offering VPC and the {{site.data.keyword.powerSysFull}} workspaces should be in the same region and connected by using the local {{site.data.keyword.tg_short}}.
+- A {{site.data.keyword.vpc_full}} that is used only for backup traffic
+- Virtual private endpoints that provide a private connection to the Compass backup servers
+- A local {{site.data.keyword.tg_short}}, if one doesn't exist
+
+The backup VPC and the {{site.data.keyword.powerSys_notm}} workspaces must be in the same region and connected through the local {{site.data.keyword.tg_short}}. Attach each workspace that you want to protect to the {{site.data.keyword.tg_short}}.
 
 ### High availability clusters
 {: #highavailability-clusters}
 
-Each {{site.data.keyword.powerSysShort}} needs its own IP, “service IP” typically on the same VLAN as the partner Power VSI. The service IP is an "additional" IP used for the application being HA'd.
+Each node in a PowerHA cluster needs its own IP address. The cluster also uses a service IP address for the application that it protects. In a cluster within one zone, the service IP address is typically on the same subnet as both nodes.
+
+In a cluster across two zones, each node is in a different workspace with a different subnet. Use a different service IP address at each site, because the same subnet can't be connected twice to a {{site.data.keyword.tg_short}}.

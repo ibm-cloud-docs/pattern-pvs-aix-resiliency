@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-17"
+lastupdated: "2026-12-19"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -76,7 +76,7 @@ This pattern uses multiple VPCs. Client requirements might require more VPCs. Th
 
 When you provision the service from the {{site.data.keyword.cloud_notm}} catalog, an automated process deploys the following components:
 
-- A {{site.data.keyword.vpc_full}} that is used only for backup traffic
+- An {{site.data.keyword.vpc_full}} that is used only for backup traffic
 - Virtual private endpoints that provide a private connection to the Compass backup servers
 - A local {{site.data.keyword.tg_short}}, if one doesn't exist
 

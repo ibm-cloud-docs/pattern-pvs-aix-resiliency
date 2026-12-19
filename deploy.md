@@ -285,7 +285,7 @@ These steps cover the operating system only, not application or database file re
         ```
         {: codeblock}
 
-    3. Create a {{site.data.keyword.cos_full_notm}} instance and a bucket.
+    3. Create an {{site.data.keyword.cos_full_notm}} instance and a bucket.
     4. Create service credentials for the instance with HMAC keys enabled. You need them to create a boot image. Assign the Manager role, or an equivalent role, for {{site.data.keyword.cos_full_notm}} in IAM. Note the HMAC access key and secret access key.
     5. Upload the OVA image to the bucket.
     6. In the **Boot images** section of the workspace, use **Import image** to create a boot image from the OVA file.

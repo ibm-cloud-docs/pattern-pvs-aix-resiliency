@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-17"
+lastupdated: "2026-12-19"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -26,9 +26,12 @@ keywords: aix, power virtual server, powervs, resiliency, high availability, dis
 {: #power-virtual-server-on-aix}
 {: toc-content-type="reference-architecture"}
 
-This baseline solution pattern contains the design and architecture decisions for a {{site.data.keyword.powerSys_notm}} resiliency solution for AIX workloads. Actual solutions depend on the specific requirements that the client sets. The following figure summarizes the use case for this reference architecture.
+This baseline solution pattern contains the design and architecture decisions for a {{site.data.keyword.powerSys_notm}} resiliency solution for AIX workloads. Actual solutions depend on the specific requirements that the client sets. The use case for this reference architecture covers the following areas:
 
-![Two AIX virtual server instances, a production instance and a standby instance, in a PowerHA standard cluster. Both instances connect to shared data volumes and a shared CAA repository disk.](/images/usecase.svg "Reference architecture summary"){: caption="Reference architecture summary for deploying resilient AIX workloads on {{site.data.keyword.powerSysFull}}" caption-side="bottom"}{: external download="usecase.svg"}
+- Backup: Secure Automated Backup with Compass, with `mksysb` images in {{site.data.keyword.cos_full_notm}} and instance snapshots for local restore points.
+- High availability: A PowerHA SystemMirror Standard Edition cluster of two AIX instances with shared storage in one zone.
+- Disaster recovery: Global Replication Services (GRS) between two regions, with HA and DR Automation for {{site.data.keyword.powerSys_notm}} to automate failover and failback.
+- Connectivity: {{site.data.keyword.dl_full_notm}}, local and global {{site.data.keyword.tg_short}}, and Power Edge Router (PER) in each region.
 
 Optionally, you can use PowerHA SystemMirror Enterprise Edition with GLVM to place two cluster nodes in two different zones within a region.
 

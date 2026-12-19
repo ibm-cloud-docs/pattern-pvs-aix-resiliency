@@ -185,14 +185,14 @@ Use the following steps to deploy AIX instances with replication-enabled storage
     | Separate {{site.data.keyword.cloud_notm}} account | Turn on if the managed instances are in a different account, and enter the API key for that account. |
     {: caption="Guidance for the configuration fields" caption-side="bottom"}
 
-8. Open the orchestrator user interface in a web browser:
+8. Open the orchestrator user interface in a web browser. For more information, see [Managing external orchestrator GUI](/docs/dr-automation-powervs?topic=dr-automation-powervs-manage-exter).
 
     ```text
     https://<orchestrator_private_IP>:3000
     ```
     {: codeblock}
 
-9. After the orchestrator is deployed, the orchestrator user interface opens on the **Add Sites** page. Enter the source site and target site, select their regions, and click **Save & Next**. The sites must be a supported GRS location pair. If you enabled orchestrator HA, click **Enable KsysHA** and enter the IP address of the standby orchestrator.
+9. After the orchestrator is deployed, the orchestrator user interface opens on the **Add Sites** page. Enter the source site and target site, select their regions, and click **Save & Next**. The sites must be a supported GRS location pair. If you enabled orchestrator HA, click **Enable KsysHA** and enter the IP address of the standby orchestrator. For more information, see [Add sites to KSYS](/docs/dr-automation-powervs?topic=dr-automation-powervs-con-site-ksys).
 
     ![The orchestrator page for adding sites, with the primary and secondary sites selected](/images/DRA_Site_Config.svg "Configure sites"){: caption="Configure sites" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
 
@@ -202,13 +202,13 @@ Use the following steps to deploy AIX instances with replication-enabled storage
 
 11. Review the configuration on the **Summary** page, and click **Submit & Deploy**.
 
-12. Run a failover rehearsal to test recovery before you need it.
+12. Run a failover rehearsal to test recovery before you need it. For more information, see [Managing external orchestrator GUI](/docs/dr-automation-powervs?topic=dr-automation-powervs-manage-exter).
 
-13. To fail over to the secondary site, select the workgroup that contains the primary instance, and click **Move WorkGroup**.
+13. To fail over to the secondary site, select the workgroup that contains the primary instance, and click **Move WorkGroup**. To move all workgroups at once, use the move site operation. For more information, see [Work group operations](/docs/dr-automation-powervs?topic=dr-automation-powervs-work-group-oper) and [Move site operation](/docs/dr-automation-powervs?topic=dr-automation-powervs-smove-siter).
 
     ![The orchestrator workgroup page, with the action to move a workgroup selected](/images/LPAR_Failover.svg "Move workgroup"){: caption="Fail over a workgroup" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
 
-14. Check the events in the orchestrator user interface. You can also check the progress in the secondary workspace.
+14. Check the events in the orchestrator user interface. You can also check the progress in the secondary workspace. For more information, see [Orchestrator events](/docs/dr-automation-powervs?topic=dr-automation-powervs-orch-events).
 
 ## Deploying backups with Secure Automated Backup with Compass
 {: #deploy-backup}

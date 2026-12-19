@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-17"
+lastupdated: "2026-12-19"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -158,7 +158,7 @@ Use the following steps to deploy AIX instances with replication-enabled storage
 
 2. Create the primary AIX instance with replication-enabled boot and data volumes, and add the volumes to a volume group. See steps 3 - 8 in [Deploying disaster recovery with GRS and manual configuration](#deploy-dr).
 
-3. Create a global {{site.data.keyword.tg_short}}, and add the primary workspace to it. Don't add the secondary workspace. The HA and DR Automation deployment adds it.
+3. Create a global {{site.data.keyword.tg_short}}, and add the primary workspace to it. After you deploy the orchestrator, check that the secondary workspace is also connected to the {{site.data.keyword.tg_short}}, and add it if it isn't.
 
 4. If the primary or standby workspace is in Chennai (`in-che`) or Montréal (`ca-mon`), or if a workspace isn't PER-enabled, create a VPC and a proxy server for the orchestrator. See [PER and non-PER workspace networking](/docs/dr-automation-powervs?topic=dr-automation-powervs-supp-power-edge).
 
@@ -185,30 +185,30 @@ Use the following steps to deploy AIX instances with replication-enabled storage
     | Separate {{site.data.keyword.cloud_notm}} account | Turn on if the managed instances are in a different account, and enter the API key for that account. |
     {: caption="Guidance for the configuration fields" caption-side="bottom"}
 
-8. Open the orchestrator user interface in a web browser:
+8. Open the orchestrator user interface in a web browser. For more information, see [Managing external orchestrator GUI](/docs/dr-automation-powervs?topic=dr-automation-powervs-manage-exter).
 
     ```text
     https://<orchestrator_private_IP>:3000
     ```
     {: codeblock}
 
-9. In the orchestrator user interface, add the two sites. The sites must be a supported GRS location pair.
+9. After the orchestrator is deployed, the orchestrator user interface opens on the **Add Sites** page. Enter the source site and target site, select their regions, and click **Save & Next**. The sites must be a supported GRS location pair. If you enabled orchestrator HA, click **Enable KsysHA** and enter the IP address of the standby orchestrator. For more information, see [Add sites to KSYS](/docs/dr-automation-powervs?topic=dr-automation-powervs-con-site-ksys).
 
     ![The orchestrator page for adding sites, with the primary and secondary sites selected](/images/DRA_Site_Config.svg "Configure sites"){: caption="Configure sites" caption-side="bottom"}{: external download="DRA_Site_Config.svg"}
 
-10. Create a workgroup for each instance that you want to protect: map the primary instance to the target workspace, name the workgroup, and save. HA and DR Automation moves workgroups between sites, not individual instances. For the current procedure, see [HA and DR Automation for {{site.data.keyword.powerSys_notm}}](/docs/dr-automation-powervs?topic=dr-automation-powervs-getting-started).
+10. Click **Create New Session**, select the instances that you want to protect, select the **Target Workspace**, and click **Save & Next**. Optionally, set IP mapping, a shared processor pool, Flex Capacity, or a dedicated host for each instance. HA and DR Automation groups the instances into workgroups and moves workgroups between sites, not individual instances. For more information, see [Managing VM sessions](/docs/dr-automation-powervs?topic=dr-automation-powervs-manage-vm-ses).
 
     ![The orchestrator page for managing virtual machines, with a primary instance mapped to a target workspace in a new workgroup](/images/Manage_VM.svg "Manage VM"){: caption="Manage VM" caption-side="bottom"}{: external download="Manage_VM.svg"}
 
-11. Review the summary, and deploy the configuration.
+11. Review the configuration on the **Summary** page, and click **Submit & Deploy**.
 
-12. Run a failover rehearsal to test recovery before you need it.
+12. Run a failover rehearsal to test recovery before you need it. For more information, see [Managing external orchestrator GUI](/docs/dr-automation-powervs?topic=dr-automation-powervs-manage-exter).
 
-13. To fail over to the secondary site, select the workgroup that contains the primary instance, and move it to the secondary site.
+13. To fail over to the secondary site, select the workgroup that contains the primary instance, and click **Move WorkGroup**. To move all workgroups at once, use the move site operation. For more information, see [Work group operations](/docs/dr-automation-powervs?topic=dr-automation-powervs-work-group-oper) and [Move site operation](/docs/dr-automation-powervs?topic=dr-automation-powervs-smove-siter).
 
     ![The orchestrator workgroup page, with the action to move a workgroup selected](/images/LPAR_Failover.svg "Move workgroup"){: caption="Fail over a workgroup" caption-side="bottom"}{: external download="LPAR_Failover.svg"}
 
-14. Check the events in the orchestrator user interface. You can also check the progress in the secondary workspace.
+14. Check the events in the orchestrator user interface. You can also check the progress in the secondary workspace. For more information, see [Orchestrator events](/docs/dr-automation-powervs?topic=dr-automation-powervs-orch-events).
 
 ## Deploying backups with Secure Automated Backup with Compass
 {: #deploy-backup}
@@ -285,7 +285,7 @@ These steps cover the operating system only, not application or database file re
         ```
         {: codeblock}
 
-    3. Create a {{site.data.keyword.cos_full_notm}} instance and a bucket.
+    3. Create an {{site.data.keyword.cos_full_notm}} instance and a bucket.
     4. Create service credentials for the instance with HMAC keys enabled. You need them to create a boot image. Assign the Manager role, or an equivalent role, for {{site.data.keyword.cos_full_notm}} in IAM. Note the HMAC access key and secret access key.
     5. Upload the OVA image to the bucket.
     6. In the **Boot images** section of the workspace, use **Import image** to create a boot image from the OVA file.

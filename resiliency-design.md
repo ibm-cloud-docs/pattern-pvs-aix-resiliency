@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-17"
+lastupdated: "2026-12-21"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -108,7 +108,7 @@ This option needs a region with at least two {{site.data.keyword.powerSys_notm}}
 
 This pattern uses a secondary data center with Global Replication Services (GRS) and HA and DR Automation for {{site.data.keyword.powerSys_notm}}.
 
-Deploying the workload across two data centers supports infrastructure availability targets of up to 99.99%, with an RTO of 1 hour and an RPO of 1 hour. These values are design targets, not service guarantees. The effective RPO of GRS depends on network throughput, and {{site.data.keyword.IBM_notm}} operations alert you only when the RPO exceeds 8 hours. For the availability tiers, see the {{site.data.keyword.IBM_notm}} Redbooks publication [High Availability and Disaster Recovery Solutions in {{site.data.keyword.IBM_notm}} Power Virtual Server](https://www.redbooks.ibm.com/abstracts/sg248603.html){: external}.
+Deploying the workload across two data centers supports infrastructure availability targets of up to 99.99%, with an RTO of 1 hour and an RPO of 1 hour. These values are design targets, not service guarantees. The effective RPO of GRS depends on network throughput and on how fast the data changes. For the availability tiers, see the {{site.data.keyword.IBM_notm}} Redbooks publication [High Availability and Disaster Recovery Solutions in {{site.data.keyword.IBM_notm}} Power Virtual Server](https://www.redbooks.ibm.com/abstracts/sg248603.html){: external}.
 
 The solution includes the following components:
 
@@ -116,9 +116,9 @@ The solution includes the following components:
 
 - SAN to SAN replication between two {{site.data.keyword.powerSys_notm}} workspaces in different data centers
 
-- Global Replication Services, which is based on {{site.data.keyword.IBM_notm}} Storage Virtualize Global Mirror with Change Volumes asynchronous replication. For more information, see [Global Replication Services](/docs/power-iaas?topic=power-iaas-getting-started-GRS).
+- Global Replication Services, which is based on {{site.data.keyword.IBM_notm}} FlashSystem Global Mirror Change Volume (GMCV) asynchronous replication. For more information, see [Global Replication Services](/docs/power-iaas?topic=power-iaas-getting-started-GRS).
 
-GRS replicates storage between two fixed locations that are in a one-to-one replication partnership in both directions. Network latency between them must be 200 ms or less. You can create a replication-enabled volume at either location. The location where you create it holds the primary volume. The remote location is auxiliary and holds the auxiliary volume.
+GRS replicates storage between two fixed locations that are in a one-to-one replication partnership in both directions. You can create a replication-enabled volume at either location. The location where you create it holds the primary volume. The remote location is auxiliary and holds the auxiliary volume.
 
 Review the following GRS capabilities:
 

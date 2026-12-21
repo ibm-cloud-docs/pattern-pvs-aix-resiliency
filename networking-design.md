@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-19"
+lastupdated: "2026-12-21"
 
 subcollection: pattern-pvs-aix-resiliency
 
@@ -35,7 +35,7 @@ Network latency is the time that data takes to travel from one point to another 
 
 Consider the following points:
 
-- Global Replication Services (GRS) requires network latency of 200 ms or less between the two locations of a replication pair. Some pairs are in the same metropolitan area, so check the [supported location pairs](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS) when you plan for regional disasters.
+- Global Replication Services (GRS) replicates between fixed pairs of locations. Some pairs are in the same metropolitan area, so check the [supported location pairs](/docs/power-iaas?topic=power-iaas-getting-started-GRS#locations-GRS) when you plan for regional disasters.
 - Greater distances typically need asynchronous replication, which is designed for longer distances.
 - PowerHA SystemMirror Enterprise Edition with GLVM in synchronous mode adds the latency between zones to every write. Check that the application can tolerate it.
 
@@ -49,7 +49,7 @@ Consider the following points for backup and disaster recovery traffic:
 - GRS replication traffic between {{site.data.keyword.powerSys_notm}} regions travels over the {{site.data.keyword.cloud_notm}} private backbone.
 - HA and DR Automation orchestrator traffic between regions travels over the global {{site.data.keyword.tg_short}}.
 - Backup traffic flows from the workspace through the local {{site.data.keyword.tg_short}} to the virtual private endpoint in the backup VPC, and then to the Compass backup servers. With the dual copy offering, the backup servers replicate data to a second region over the {{site.data.keyword.cloud_notm}} backbone.
-- The effective recovery point objective (RPO) of GRS depends on network throughput. {{site.data.keyword.IBM_notm}} operations alert you when the RPO exceeds 8 hours.
+- The effective recovery point objective (RPO) of GRS depends on network throughput and on how fast the data changes.
 
 ### Access to cloud services
 {: #cloud-service-access}
